@@ -31,7 +31,7 @@ export default function LoginPage() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} method="post" className="space-y-4">
       <h2 className="text-lg font-semibold">{t("Login")}</h2>
       {error && <Alert>{error}</Alert>}
       <Input label={t("Email")} name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />

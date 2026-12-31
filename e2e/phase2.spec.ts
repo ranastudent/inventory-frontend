@@ -100,9 +100,9 @@ test("phase 2: POS, returns, expenses, P&L, exports, settings, Bangla, AI, reord
     await page.getByLabel("Default VAT (%)").fill("5");
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByText("Settings saved")).toBeVisible();
-    await page.getByLabel("Language", { exact: true }).selectOption("bn");
+    await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("bn");
     await expect(page.getByRole("navigation").getByRole("link", { name: "পণ্য", exact: true })).toBeVisible();
-    await page.getByLabel("ভাষা", { exact: true }).selectOption("en");
+    await page.getByRole("combobox", { name: "ভাষা", exact: true }).selectOption("en");
     await expect(page.getByRole("navigation").getByRole("link", { name: "Products", exact: true })).toBeVisible();
   });
 

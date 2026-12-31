@@ -6,7 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { errorMessage, useApi } from "@/lib/hooks";
 import { useI18n, type Lang } from "@/lib/i18n";
 import { useStoredPaper } from "@/components/Invoice";
-import { Alert, Button, Card, Input, PageHeader, Select, Textarea } from "@/components/ui";
+import { Alert, Button, Card, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
 import { SmsSettingsCard } from "@/components/SmsSettings";
 import { AiNotConfigured } from "@/components/ai";
 import { isAiNotConfigured } from "@/lib/ai";
@@ -86,6 +86,9 @@ export default function SettingsPage() {
       </Card>
       {owner && (
         <Card title={t("Business settings")}>
+          {!data ? (
+            <Spinner />
+          ) : (
           <form onSubmit={save} className="space-y-3">
             {msg && <Alert tone={msg.ok ? "emerald" : "rose"}>{msg.text}</Alert>}
             <Input label={t("Business name")} name="name" required value={f.name} onChange={set("name")} />
@@ -106,6 +109,7 @@ export default function SettingsPage() {
               </Button>
             </div>
           </form>
+          )}
         </Card>
       )}
       {owner && <AiStatusCard />}

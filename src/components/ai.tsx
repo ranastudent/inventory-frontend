@@ -33,7 +33,9 @@ export function AssistantPanel() {
   const [err, setErr] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView?.({ behavior: "smooth" }), [msgs, busy]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ behavior: "smooth" });
+  }, [msgs, busy]);
 
   async function send(text: string) {
     const q = text.trim();

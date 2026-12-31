@@ -47,7 +47,11 @@ export async function registerAndLogin(page: Page) {
 
 export async function nav(page: Page, label: string) {
   await openMenuIfMobile(page);
-  await page.getByRole("navigation").getByRole("link", { name: label, exact: true }).click();
+  const link = page.getByRole("navigation").getByRole("link", { name: label, exact: true });
+  const href = (await link.getAttribute("href")) ?? "";
+  await link.click();
+  await page.waitForURL((u) => u.pathname === href);
+  await page.waitForLoadState("networkidle").catch(() => {});
 }
 
 export async function openMenuIfMobile(page: Page) {

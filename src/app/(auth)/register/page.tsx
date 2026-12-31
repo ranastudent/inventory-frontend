@@ -31,7 +31,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="space-y-4">
+    <form onSubmit={onSubmit} method="post" className="space-y-4">
       <h2 className="text-lg font-semibold">{t("Create your business account")}</h2>
       {error && <Alert>{error}</Alert>}
       <Input label={t("Business name")} name="businessName" required minLength={2} value={form.businessName} onChange={set("businessName")} />
