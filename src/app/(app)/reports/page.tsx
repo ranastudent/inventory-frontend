@@ -88,7 +88,7 @@ function SalesReport() {
 
 function StockValuation() {
   const { t, money, qty } = useI18n();
-  const { data, error, loading, reload } = useApi<any>("/api/reports/stock-valuation");
+  const { data, error, loading, reload } = useApi<any>("/api/reports/stock");
   const rows = rowsOf<any>(data);
   return (
     <div className="space-y-4">
@@ -98,14 +98,14 @@ function StockValuation() {
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-            <Stat label={t("Stock value (cost)")} value={money(pick(data, "totalCost", "totals.cost", "totalCostValue", "totals.costValue", "summary.costValue", "stockValue"))} tone="emerald" />
-            <Stat label={t("Stock value (sale price)")} value={money(pick(data, "totalSale", "totals.sale", "totalSaleValue", "totals.saleValue", "summary.saleValue"))} tone="sky" />
-            <Stat label={t("Products")} value={String(pick(data, "count", "totals.count", "summary.count") ?? rows.length)} />
+            <Stat label={t("Stock value (cost)")} value={money(pick(data, "totals.stockValue", "totalCost", "stockValue"))} tone="emerald" />
+            <Stat label={t("Stock value (sale price)")} value={money(pick(data, "totals.retailValue", "totalSale", "retailValue"))} tone="sky" />
+            <Stat label={t("Products")} value={String(pick(data, "totals.products", "count") ?? rows.length)} />
           </div>
           <Card
             title={t("Stock valuation")}
             actions={
-              <Button size="sm" variant="secondary" onClick={() => downloadCsv("stock-valuation.csv", [[t("Product"), "SKU", t("Stock"), t("Cost"), t("Value")], ...rows.map((r) => [r.name, r.sku, String(r.stock), String(r.costPrice ?? ""), String(pick(r, "value", "costValue") ?? "")])])}>
+              <Button size="sm" variant="secondary" onClick={() => downloadCsv("stock-valuation.csv", [[t("Product"), "SKU", t("Stock"), t("Cost"), t("Value")], ...rows.map((r) => [r.name, r.sku, String(r.stock), String(r.costPrice ?? ""), String(pick(r, "stockValue", "value") ?? "")])])}>
                 {t("Export CSV")}
               </Button>
             }
@@ -122,8 +122,8 @@ function StockValuation() {
                     {qty(r.stock)} {r.unit}
                   </Td>
                   <Td className="tabular-nums">{money(r.costPrice)}</Td>
-                  <Td className="tabular-nums">{money(pick(r, "value", "costValue"))}</Td>
-                  <Td className="tabular-nums">{money(pick(r, "saleValue"))}</Td>
+                  <Td className="tabular-nums">{money(pick(r, "stockValue", "value"))}</Td>
+                  <Td className="tabular-nums">{money(pick(r, "retailValue", "saleValue"))}</Td>
                 </tr>
               ))}
             </Table>
@@ -195,7 +195,7 @@ function DeadStock() {
                 <Td className="tabular-nums">
                   {qty(r.stock)} {r.unit}
                 </Td>
-                <Td className="tabular-nums">{money(pick(r, "value", "costValue", "stockValue"))}</Td>
+                <Td className="tabular-nums">{money(pick(r, "stockValue", "value"))}</Td>
                 <Td>{pick(r, "lastSoldAt", "lastSaleAt") ? date(String(pick(r, "lastSoldAt", "lastSaleAt"))) : t("Never")}</Td>
               </tr>
             ))}
