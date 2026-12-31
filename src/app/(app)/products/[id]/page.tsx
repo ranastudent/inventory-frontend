@@ -9,6 +9,7 @@ import { errorMessage, useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import type { Paged, Product, StockMovement } from "@/lib/types";
 import { Badge, Button, Card, ErrorBox, Modal, PageHeader, Pagination, Spinner, Stat, Table, Td } from "@/components/ui";
+import { ProductStock, ProductVariants } from "@/components/ProductStock";
 import { AdjustStockForm, ProductForm } from "../ProductForm";
 
 const MOVEMENT_TONE: Record<string, "emerald" | "rose" | "sky" | "amber" | "slate"> = {
@@ -84,6 +85,12 @@ export default function ProductDetailPage() {
         <Stat label={t("Sale price")} value={money(p.salePrice)} tone="emerald" />
         {manage && <Stat label={t("Cost price")} value={money(p.costPrice)} />}
       </div>
+      <div className="flex flex-wrap gap-2">
+        {p.trackBatch && <Badge tone="sky">{t("Track batches & expiry")}</Badge>}
+        {p.trackSerial && <Badge tone="sky">{t("Track serial / IMEI")}</Badge>}
+      </div>
+      <ProductStock key={`s-${moves?.total ?? 0}`} product={p} />
+      <ProductVariants product={p} manage={manage} />
       <Card title={t("Stock movement history")}>
         <Table head={[t("Date"), t("Type"), t("Quantity"), t("Reference"), t("Note")]} empty={moves?.items.length === 0}>
           {moves?.items.map((m) => (
@@ -104,6 +111,10 @@ export default function ProductDetailPage() {
                 ) : m.refType === "PURCHASE" && m.refId ? (
                   <Link className="text-emerald-700 hover:underline" href={`/purchases/${m.refId}`}>
                     {t("Purchase")}
+                  </Link>
+                ) : m.refType === "TRANSFER" ? (
+                  <Link className="text-emerald-700 hover:underline" href="/transfers">
+                    {t("Transfer")}
                   </Link>
                 ) : (
                   (m.refType ?? "—")

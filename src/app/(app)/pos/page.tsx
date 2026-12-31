@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api, ApiError } from "@/lib/api";
-import { addOrBump, computeTotals, lineTotal, round3, type DraftLine } from "@/lib/calc";
+import { addOrBump, computeTotals, lineTotal, parseSerials, round3, validateLines, type DraftLine } from "@/lib/calc";
+import { useWarehouse } from "@/lib/warehouse";
 import { errorMessage } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { num } from "@/lib/format";
@@ -26,6 +27,7 @@ export default function PosPage() {
   const [quick, setQuick] = useState<Product[]>([]);
   const pickerRef = useRef<PickerHandle>(null);
   usePrintPaper("thermal");
+  const { warehouseId, current: warehouse } = useWarehouse();
 
   useEffect(() => {
     api<Paged<Product>>("/api/products", { query: { pageSize: 12 } })
@@ -37,7 +39,7 @@ export default function PosPage() {
 
   const add = (p: Product, qty = 1) => {
     setErr("");
-    setLines((ls) => addOrBump(ls, { id: p.id, name: p.name, unit: p.unit, price: num(p.salePrice), stock: num(p.stock) }, qty));
+    setLines((ls) => addOrBump(ls, { id: p.id, name: p.name, unit: p.unit, price: num(p.salePrice), stock: num(p.stock), trackSerial: p.trackSerial }, qty));
   };
   const setQty = (key: string, q: number) => setLines((ls) => (q <= 0 ? ls.filter((l) => l.key !== key) : ls.map((l) => (l.key === key ? { ...l, quantity: String(round3(q)) } : l))));
 
@@ -54,12 +56,15 @@ export default function PosPage() {
     if (!lines.length) return;
     setErr("");
     if (totals.due > 0 && !customer) return setErr(t("Select a customer for a sale with due (baki)"));
+    const v = validateLines(lines);
+    if (v) return setErr(t(v));
     setSaving(true);
     try {
       const sale = await api<Sale>("/api/sales", {
         body: {
           customerId: customer?.id ?? null,
-          items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, unitPrice: l.price })),
+          items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, unitPrice: l.price, ...(l.trackSerial ? { serials: parseSerials(l.serials) } : {}) })),
+          ...(warehouseId ? { warehouseId } : {}),
           discount: String(totals.discount),
           paid: String(totals.paid + totals.change),
           paymentMethod: totals.paid === 0 ? "DUE" : method
@@ -100,6 +105,7 @@ export default function PosPage() {
         <div className="mb-3 flex items-center gap-2">
           <h1 className="text-lg font-bold">{t("POS")}</h1>
           <span className="hidden text-xs text-slate-500 md:inline">{t("F2: search · F9: checkout")}</span>
+          {warehouse && warehouseId && <span className="text-xs text-slate-500">🏬 {warehouse.name}</span>}
         </div>
         <div className="flex gap-2">
           <div className="flex-1">
@@ -139,6 +145,15 @@ export default function PosPage() {
                 <p className="text-xs text-slate-500">
                   {money(l.price)} × {l.quantity}
                 </p>
+                {l.trackSerial && (
+                  <input
+                    value={l.serials ?? ""}
+                    onChange={(e) => setLines((ls) => ls.map((x) => (x.key === l.key ? { ...x, serials: e.target.value } : x)))}
+                    placeholder={t("Serial / IMEI numbers, one per line")}
+                    aria-label={`${t("Serial / IMEI")} ${l.name}`}
+                    className="mt-1 w-full rounded border border-slate-300 px-1 py-0.5 text-xs"
+                  />
+                )}
               </div>
               <div className="flex items-center gap-1">
                 <button className="h-7 w-7 rounded border border-slate-300" onClick={() => setQty(l.key, num(l.quantity) - 1)} aria-label={t("Decrease")}>

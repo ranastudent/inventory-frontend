@@ -8,6 +8,18 @@ export interface DraftLine {
   quantity: string;
   price: string;
   stock?: number;
+  trackBatch?: boolean;
+  trackSerial?: boolean;
+  batchNo?: string;
+  expiryDate?: string;
+  /** Serial/IMEI numbers, one per line or comma separated */
+  serials?: string;
+}
+
+/** Splits a serial/IMEI text box into unique, trimmed values. */
+export function parseSerials(text: string | undefined): string[] {
+  if (!text) return [];
+  return [...new Set(text.split(/[\s,;]+/).map((s) => s.trim()).filter(Boolean))];
 }
 
 export function round2(n: number): number {
@@ -49,7 +61,11 @@ export function computeTotals(
 }
 
 /** Adds a product to a cart, or bumps its quantity when already present. */
-export function addOrBump(lines: DraftLine[], p: { id: string; name: string; unit: string; price: number; stock?: number }, qty = 1): DraftLine[] {
+export function addOrBump(
+  lines: DraftLine[],
+  p: { id: string; name: string; unit: string; price: number; stock?: number; trackBatch?: boolean; trackSerial?: boolean },
+  qty = 1
+): DraftLine[] {
   const i = lines.findIndex((l) => l.productId === p.id);
   if (i >= 0) {
     const copy = [...lines];
@@ -58,7 +74,17 @@ export function addOrBump(lines: DraftLine[], p: { id: string; name: string; uni
   }
   return [
     ...lines,
-    { key: `${p.id}-${Date.now()}-${Math.random()}`, productId: p.id, name: p.name, unit: p.unit, quantity: String(qty), price: String(p.price), stock: p.stock }
+    {
+      key: `${p.id}-${Date.now()}-${Math.random()}`,
+      productId: p.id,
+      name: p.name,
+      unit: p.unit,
+      quantity: String(qty),
+      price: String(p.price),
+      stock: p.stock,
+      trackBatch: p.trackBatch,
+      trackSerial: p.trackSerial
+    }
   ];
 }
 
@@ -72,6 +98,7 @@ export function validateLines(lines: DraftLine[]): string | null {
   for (const l of lines) {
     if (!(num(l.quantity) > 0)) return "Quantity must be greater than zero";
     if (num(l.price) < 0) return "Price must not be negative";
+    if (l.trackSerial && parseSerials(l.serials).length !== num(l.quantity)) return "Enter one serial/IMEI per unit";
   }
   return null;
 }

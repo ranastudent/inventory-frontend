@@ -30,6 +30,10 @@ export interface Product {
   reorderLevel: Dec;
   active: boolean;
   lowStock?: boolean;
+  trackBatch?: boolean;
+  trackSerial?: boolean;
+  parentId?: string | null;
+  attributes?: Record<string, string> | null;
 }
 
 export interface StockMovement {

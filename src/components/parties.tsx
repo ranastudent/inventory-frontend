@@ -1,5 +1,6 @@
 "use client";
 
+import { DueReminderButton } from "./SmsSettings";
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
@@ -286,6 +287,7 @@ export function PartyDetailPage({ kind, id }: { kind: PartyKind; id: string }) {
             <Button variant="secondary" onClick={exportCsv}>
               {t("Export CSV")}
             </Button>
+            {kind === "customers" && can("OWNER", "MANAGER") && Number(party.balanceDue) > 0 && <DueReminderButton customerId={party.id} />}
           </>
         }
       />

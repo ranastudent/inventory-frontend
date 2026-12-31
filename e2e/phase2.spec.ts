@@ -98,8 +98,8 @@ test("phase 2: POS, returns, expenses, P&L, exports, settings, Bangla, AI, reord
   await test.step("settings: default VAT and Bangla UI", async () => {
     await nav(page, "Settings");
     await page.getByLabel("Default VAT (%)").fill("5");
-    await page.getByRole("button", { name: "Save" }).click();
-    await expect(page.getByText("Settings saved")).toBeVisible();
+    await page.locator("form").filter({ has: page.getByLabel("Default VAT (%)") }).getByRole("button", { name: "Save" }).click();
+    await expect(page.getByText("Settings saved").first()).toBeVisible();
     await page.getByRole("combobox", { name: "Language", exact: true }).selectOption("bn");
     await expect(page.getByRole("navigation").getByRole("link", { name: "পণ্য", exact: true })).toBeVisible();
     await page.getByRole("combobox", { name: "ভাষা", exact: true }).selectOption("en");

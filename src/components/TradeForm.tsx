@@ -2,7 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { computeTotals, lineTotal, validateLines, addOrBump, type DraftLine } from "@/lib/calc";
+import { computeTotals, lineTotal, validateLines, addOrBump, parseSerials, type DraftLine } from "@/lib/calc";
+import { useWarehouse } from "@/lib/warehouse";
 import { errorMessage } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { num } from "@/lib/format";
@@ -18,12 +19,14 @@ export function TradeForm<T extends { id: string }>({
   mode,
   onSaved,
   initialLines,
+  initialNote,
   initialParty,
   headerExtra
 }: {
   mode: "sale" | "purchase";
   onSaved: (doc: T) => void;
   initialLines?: DraftLine[];
+  initialNote?: string | null;
   initialParty?: Party | null;
   headerExtra?: React.ReactNode;
 }) {
@@ -37,11 +40,12 @@ export function TradeForm<T extends { id: string }>({
   const [paid, setPaid] = useState<string>("");
   const [paidTouched, setPaidTouched] = useState(false);
   const [method, setMethod] = useState<PaymentMethod>("CASH");
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState(initialNote ?? "");
   const [date, setDate] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
   const pickerRef = useRef<PickerHandle>(null);
+  const { warehouseId, current: warehouse } = useWarehouse();
 
   // Default VAT % from business settings (Phase 2)
   useEffect(() => {
@@ -57,7 +61,9 @@ export function TradeForm<T extends { id: string }>({
   const totals = computeTotals(lines, { discount, vat: sale ? vat : 0, vatPercent, paid: effectivePaid });
 
   const onPick = (p: Product) =>
-    setLines((ls) => addOrBump(ls, { id: p.id, name: p.name, unit: p.unit, price: num(sale ? p.salePrice : p.costPrice), stock: num(p.stock) }));
+    setLines((ls) =>
+      addOrBump(ls, { id: p.id, name: p.name, unit: p.unit, price: num(sale ? p.salePrice : p.costPrice), stock: num(p.stock), trackBatch: p.trackBatch, trackSerial: p.trackSerial })
+    );
   const update = (key: string, patch: Partial<DraftLine>) => setLines((ls) => ls.map((l) => (l.key === key ? { ...l, ...patch } : l)));
   const remove = (key: string) => setLines((ls) => ls.filter((l) => l.key !== key));
 
@@ -71,7 +77,8 @@ export function TradeForm<T extends { id: string }>({
       const body = sale
         ? {
             customerId: party?.id ?? null,
-            items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, unitPrice: l.price })),
+            items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, unitPrice: l.price, ...(l.trackSerial ? { serials: parseSerials(l.serials) } : {}) })),
+            ...(warehouseId ? { warehouseId } : {}),
             discount: String(totals.discount),
             vat: String(totals.vat),
             paid: String(totals.paid),
@@ -80,7 +87,15 @@ export function TradeForm<T extends { id: string }>({
           }
         : {
             supplierId: party?.id ?? null,
-            items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, unitCost: l.price })),
+            items: lines.map((l) => ({
+              productId: l.productId,
+              quantity: l.quantity,
+              unitCost: l.price,
+              ...(l.trackBatch && l.batchNo ? { batchNo: l.batchNo } : {}),
+              ...(l.trackBatch && l.expiryDate ? { expiryDate: l.expiryDate } : {}),
+              ...(l.trackSerial ? { serials: parseSerials(l.serials) } : {})
+            })),
+            ...(warehouseId ? { warehouseId } : {}),
             discount: String(totals.discount),
             paid: String(totals.paid),
             method: totals.paid === 0 ? "DUE" : method,
@@ -98,7 +113,7 @@ export function TradeForm<T extends { id: string }>({
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_340px]">
-      <Card title={t("Items")}>
+      <Card title={t("Items")} actions={warehouse && warehouseId ? <span className="text-xs text-slate-500">🏬 {warehouse.name}</span> : undefined}>
         {headerExtra}
         <ProductPicker ref={pickerRef} onPick={onPick} autoFocus showCost={!sale} />
         <div className="mt-3 overflow-x-auto">
@@ -119,6 +134,39 @@ export function TradeForm<T extends { id: string }>({
                     <div className="font-medium">{l.name}</div>
                     {sale && l.stock !== undefined && num(l.quantity) > l.stock && (
                       <div className="text-xs text-amber-700">{t("Only {n} in stock", { n: l.stock })}</div>
+                    )}
+                    {!sale && l.trackBatch && (
+                      <div className="mt-1 flex gap-1">
+                        <input
+                          value={l.batchNo ?? ""}
+                          onChange={(e) => update(l.key, { batchNo: e.target.value })}
+                          placeholder={t("Batch no.")}
+                          aria-label={`${t("Batch no.")} ${l.name}`}
+                          className="w-24 rounded border border-slate-300 px-2 py-0.5 text-xs"
+                        />
+                        <input
+                          type="date"
+                          value={l.expiryDate ?? ""}
+                          onChange={(e) => update(l.key, { expiryDate: e.target.value })}
+                          aria-label={`${t("Expiry date")} ${l.name}`}
+                          className="rounded border border-slate-300 px-2 py-0.5 text-xs"
+                        />
+                      </div>
+                    )}
+                    {l.trackSerial && (
+                      <div className="mt-1">
+                        <textarea
+                          value={l.serials ?? ""}
+                          onChange={(e) => update(l.key, { serials: e.target.value })}
+                          placeholder={t("Serial / IMEI numbers, one per line")}
+                          aria-label={`${t("Serial / IMEI")} ${l.name}`}
+                          rows={2}
+                          className="w-full rounded border border-slate-300 px-2 py-0.5 text-xs"
+                        />
+                        <span className={parseSerials(l.serials).length === num(l.quantity) ? "text-[10px] text-emerald-700" : "text-[10px] text-amber-700"}>
+                          {t("{n} of {q} serials", { n: parseSerials(l.serials).length, q: num(l.quantity) })}
+                        </span>
+                      </div>
                     )}
                   </td>
                   <td className="px-2 py-2">

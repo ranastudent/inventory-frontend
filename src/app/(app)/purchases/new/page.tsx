@@ -40,6 +40,7 @@ export default function NewPurchasePage() {
         mode="purchase"
         initialLines={draft ? toDraftLines(draft) : undefined}
         initialParty={supplier}
+        initialNote={draft?.note}
         onSaved={(p) => router.push(`/purchases/${p.id}`)}
       />
     </div>
