@@ -2,7 +2,7 @@
 
 import { useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
-import { LIMIT_KEYS, LIMIT_LABEL, usageOf, usedShare, type MyPlan, type PlanInfo } from "@/lib/plan";
+import { LIMIT_KEYS, LIMIT_LABEL, usageOf, usedShare, type MyPlan, type PlanInfo, FEATURE_LABEL } from "@/lib/plan";
 import { Alert, Badge, Card, cn, ErrorBox, PageHeader, Spinner } from "@/components/ui";
 
 export default function PlanPage() {
@@ -73,6 +73,13 @@ export default function PlanPage() {
                   </li>
                 ))}
               </ul>
+              {!!p.features?.length && (
+                <ul className="mt-3 space-y-0.5 border-t border-slate-100 pt-2 text-sm text-slate-600">
+                  {p.features.map((f) => (
+                    <li key={f}>✓ {t(FEATURE_LABEL[f] ?? f)}</li>
+                  ))}
+                </ul>
+              )}
               {p.id === mine.effectivePlan && <p className="mt-3 text-sm font-medium text-emerald-700">✓ {t("Your plan")}</p>}
             </Card>
           ))}

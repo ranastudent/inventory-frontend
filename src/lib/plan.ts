@@ -18,7 +18,21 @@ export interface PlanInfo {
   name: string;
   priceBdtPerMonth: number;
   limits: Limits;
+  features?: string[];
 }
+
+export const FEATURE_LABEL: Record<string, string> = {
+  shareLinks: "Invoice & statement links",
+  stockCount: "Stock count",
+  cashbook: "Cashbook",
+  labels: "Barcode labels",
+  purchaseOrders: "Purchase orders",
+  priceLists: "Price lists",
+  loyalty: "Coupons & loyalty",
+  installments: "Installments",
+  advancedReports: "Advanced reports",
+  apiAccess: "API keys & webhooks"
+};
 
 export interface MyPlan {
   plan: string;
@@ -26,6 +40,7 @@ export interface MyPlan {
   planExpiresAt: string | null;
   expired: boolean;
   limits: Limits;
+  features?: string[];
   usage: Partial<Record<LimitKey | "aiToday", number>>;
   upgradeContact?: string | { phone?: string; email?: string; whatsapp?: string; text?: string } | null;
 }

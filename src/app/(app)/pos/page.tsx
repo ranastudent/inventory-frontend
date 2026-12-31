@@ -15,10 +15,17 @@ import { Invoice, printReceipt, usePrintPaper } from "@/components/Invoice";
 import { Alert, Button, cn, Modal } from "@/components/ui";
 import { Confetti, Mascot } from "@/components/Mascot";
 import { useToast } from "@/components/Toast";
+import { CouponBox, PrescriptionSelect, quotePrices, useCustomerPoints, type AppliedCoupon } from "@/components/PosExtras";
+import { useAuth } from "@/lib/auth";
 
 export default function PosPage() {
   const { t, money } = useI18n();
   const { toast } = useToast();
+  const { business } = useAuth();
+  const pharmacy = business?.businessType === "PHARMACY";
+  const [coupon, setCoupon] = useState<AppliedCoupon | null>(null);
+  const [redeem, setRedeem] = useState(false);
+  const [rxId, setRxId] = useState("");
   const [lines, setLines] = useState<DraftLine[]>([]);
   const [customer, setCustomer] = useState<Party | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("CASH");
@@ -40,7 +47,27 @@ export default function PosPage() {
       .catch(() => {});
   }, []);
 
-  const totals = computeTotals(lines, { discount, paid: method === "DUE" ? "0" : tendered === "" ? null : tendered });
+  const points = useCustomerPoints(customer);
+  const manualDiscount = num(discount);
+  const subtotal = lines.reduce((s, l) => s + lineTotal(l), 0);
+  const couponDiscount = coupon?.discount ?? 0;
+  const canRedeem = !!points && points.points >= points.minRedeem;
+  const pointsDiscount = redeem && canRedeem && points ? Math.min(points.value, Math.max(0, subtotal - manualDiscount - couponDiscount)) : 0;
+  // The server applies coupon and points itself; they are added here only to show the right total
+  const totals = computeTotals(lines, { discount: manualDiscount + couponDiscount + pointsDiscount, paid: method === "DUE" ? "0" : tendered === "" ? null : tendered });
+
+  // Customers on a price list get their list prices (one quote request per cart change, only for them)
+  const priceListId = (customer as (Party & { priceListId?: string | null }) | null)?.priceListId;
+  const cartKey = lines.map((l) => `${l.productId}:${l.quantity}`).join("|");
+  useEffect(() => {
+    if (!customer || !priceListId || !lines.length) return;
+    const tm = setTimeout(() => {
+      quotePrices(customer.id, lines.map((l) => ({ productId: l.productId, quantity: l.quantity })))
+        .then((prices) => prices.size && setLines((ls) => ls.map((l) => (prices.has(l.productId) ? { ...l, price: String(prices.get(l.productId)) } : l))))
+        .catch(() => {});
+    }, 300);
+    return () => clearTimeout(tm);
+  }, [customer?.id, priceListId, cartKey]);
 
   const add = (p: Product, qty = 1) => {
     setErr("");
@@ -70,7 +97,10 @@ export default function PosPage() {
           customerId: customer?.id ?? null,
           items: lines.map((l) => ({ productId: l.productId, quantity: l.quantity, unitPrice: l.price, ...(l.trackSerial ? { serials: parseSerials(l.serials) } : {}) })),
           ...(warehouseId ? { warehouseId } : {}),
-          discount: String(totals.discount),
+          discount: String(Math.min(manualDiscount, subtotal)),
+          ...(coupon ? { couponCode: coupon.code } : {}),
+          ...(pointsDiscount > 0 && points ? { redeemPoints: points.points } : {}),
+          ...(rxId ? { prescriptionId: rxId } : {}),
           paid: String(totals.paid + totals.change),
           paymentMethod: totals.paid === 0 ? "DUE" : method
         }
@@ -82,6 +112,9 @@ export default function PosPage() {
       setTendered("");
       setDiscount("");
       setMethod("CASH");
+      setCoupon(null);
+      setRedeem(false);
+      setRxId("");
     } catch (e) {
       setErr(errorMessage(e));
     } finally {
@@ -199,6 +232,16 @@ export default function PosPage() {
             <span>{t("Discount")}</span>
             <input value={discount} onChange={(e) => setDiscount(e.target.value)} inputMode="decimal" aria-label={t("Discount")} className="w-24 rounded border border-slate-300 px-2 py-1 text-right" />
           </div>
+          <CouponBox amount={Math.max(0, subtotal - manualDiscount)} coupon={coupon} setCoupon={setCoupon} />
+          {canRedeem && points && (
+            <label className="flex items-center justify-between gap-2 text-amber-700">
+              <span className="flex items-center gap-2">
+                <input type="checkbox" checked={redeem} onChange={(e) => setRedeem(e.target.checked)} />⭐ {t("Use {n} points", { n: points.points })}
+              </span>
+              {pointsDiscount > 0 && <span className="tabular-nums">−{money(pointsDiscount)}</span>}
+            </label>
+          )}
+          {pharmacy && <PrescriptionSelect value={rxId} onChange={setRxId} />}
           <div className="flex justify-between text-xl font-bold">
             <span>{t("Total")}</span>
             <span className="tabular-nums">{money(totals.total)}</span>

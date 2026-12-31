@@ -11,10 +11,14 @@ import { num } from "@/lib/format";
 import { pick } from "@/lib/pick";
 import { AiNotConfigured } from "@/components/ai";
 import { Alert, Button, Card, ErrorBox, PageHeader, Spinner, Table, Td } from "@/components/ui";
+import { useAction } from "@/components/kit";
+import { useToast } from "@/components/Toast";
 
 export default function ReorderPage() {
   const { t, qty, money, lang, d } = useI18n();
   const router = useRouter();
+  const { run, busy } = useAction();
+  const { toast } = useToast();
   const [rows, setRows] = useState<Suggestion[] | null>(null);
   const [sel, setSel] = useState<Record<string, string>>({});
   const [aiOff, setAiOff] = useState(false);
@@ -81,6 +85,19 @@ export default function ReorderPage() {
             </label>
             <Button variant="secondary" onClick={load}>
               ↻ {t("Refresh")}
+            </Button>
+            <Button
+              variant="secondary"
+              loading={busy === "po"}
+              onClick={async () => {
+                const r = await run("po", () => api<{ created: unknown[] }>("/api/purchase-orders/from-reorder", { body: { coverDays } }));
+                if (r) {
+                  toast(t("{n} draft orders created from reorder suggestions", { n: r.created.length }));
+                  router.push("/purchase-orders");
+                }
+              }}
+            >
+              📝 {t("Make purchase orders")}
             </Button>
           </>
         }

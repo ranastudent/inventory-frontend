@@ -1,6 +1,9 @@
 "use client";
 
 import { DueReminderButton } from "./SmsSettings";
+import { ShareButton } from "./Share";
+import { InstallmentForm } from "./InstallmentForm";
+import { LoyaltyCard } from "./Loyalty";
 import Link from "next/link";
 import { useState } from "react";
 import { api } from "@/lib/api";
@@ -23,11 +26,15 @@ function PartyForm({ kind, party, onSaved, onCancel }: { kind: PartyKind; party?
     address: party?.address ?? "",
     creditLimit: party?.creditLimit != null ? String(party.creditLimit) : "",
     leadTimeDays: (party as { leadTimeDays?: number } | null | undefined)?.leadTimeDays != null ? String((party as { leadTimeDays?: number }).leadTimeDays) : "",
-    openingBalance: ""
+    openingBalance: "",
+    priceListId: (party as { priceListId?: string | null } | null | undefined)?.priceListId ?? ""
   });
+  const manager = can("OWNER", "MANAGER");
+  // Price lists are a BASIC+ feature: when the plan lacks it the request fails and the field stays hidden
+  const { data: priceLists } = useApi<{ id: string; name: string; active: boolean }[]>(kind === "customers" && manager ? "/api/price-lists" : null);
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
-  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
+  const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => setF({ ...f, [k]: e.target.value });
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,7 +45,8 @@ function PartyForm({ kind, party, onSaved, onCancel }: { kind: PartyKind; party?
       body.email = f.email || null;
       if (f.leadTimeDays !== "") body.leadTimeDays = Number(f.leadTimeDays);
     }
-    if (kind === "customers" && can("OWNER", "MANAGER")) body.creditLimit = f.creditLimit === "" ? null : f.creditLimit;
+    if (kind === "customers" && manager) body.creditLimit = f.creditLimit === "" ? null : f.creditLimit;
+    if (kind === "customers" && manager && Array.isArray(priceLists) && priceLists.length) body.priceListId = f.priceListId || null;
     if (!party && f.openingBalance) body.openingBalance = f.openingBalance;
     try {
       if (party) await api(`/api/${kind}/${party.id}`, { method: "PUT", body });
@@ -78,6 +86,16 @@ function PartyForm({ kind, party, onSaved, onCancel }: { kind: PartyKind; party?
         )}
       </div>
       <Input label={t("Address")} name="address" value={f.address} onChange={set("address")} />
+      {kind === "customers" && Array.isArray(priceLists) && priceLists.length > 0 && (
+        <Select label={t("Price list")} name="priceListId" value={f.priceListId} onChange={set("priceListId")}>
+          <option value="">{t("Regular prices")}</option>
+          {priceLists.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.name}
+            </option>
+          ))}
+        </Select>
+      )}
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>
           {t("Cancel")}
@@ -256,7 +274,7 @@ export function PartyDetailPage({ kind, id }: { kind: PartyKind; id: string }) {
   const { can } = useAuth();
   const [from, setFrom] = useState("");
   const { data, error, reload } = useApi<Ledger & { customer?: Party; supplier?: Party }>(`/api/${kind}/${id}/ledger`, { from: from || undefined });
-  const [modal, setModal] = useState<"edit" | "pay" | null>(null);
+  const [modal, setModal] = useState<"edit" | "pay" | "inst" | null>(null);
   const party = data?.customer ?? data?.supplier;
 
   if (error) return <ErrorBox error={error} onRetry={reload} />;
@@ -288,6 +306,12 @@ export function PartyDetailPage({ kind, id }: { kind: PartyKind; id: string }) {
               {t("Export CSV")}
             </Button>
             {kind === "customers" && can("OWNER", "MANAGER") && Number(party.balanceDue) > 0 && <DueReminderButton customerId={party.id} />}
+            {kind === "customers" && <ShareButton kind="customers" id={party.id} />}
+            {kind === "customers" && can("OWNER", "MANAGER") && Number(party.balanceDue) > 0 && (
+              <Button variant="secondary" onClick={() => setModal("inst")}>
+                🗓️ {t("Split into installments")}
+              </Button>
+            )}
           </>
         }
       />
@@ -296,6 +320,7 @@ export function PartyDetailPage({ kind, id }: { kind: PartyKind; id: string }) {
         {kind === "customers" && <Stat label={t("Credit limit")} value={party.creditLimit != null ? money(party.creditLimit) : t("No limit")} />}
         <Stat label={t("Opening balance")} value={money(data.openingBalance)} />
       </div>
+      {kind === "customers" && <LoyaltyCard customerId={party.id} />}
       <Card
         title={t("Ledger")}
         actions={
@@ -343,6 +368,9 @@ export function PartyDetailPage({ kind, id }: { kind: PartyKind; id: string }) {
             }}
           />
         )}
+      </Modal>
+      <Modal open={modal === "inst"} onClose={() => setModal(null)} title={t("Split into installments")}>
+        {modal === "inst" && <InstallmentForm customer={party} onDone={() => (setModal(null), reload())} />}
       </Modal>
       <Modal open={modal === "pay"} onClose={() => setModal(null)} title={kind === "customers" ? t("Receive payment") : t("Make payment")}>
         {modal === "pay" && (

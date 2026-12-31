@@ -7,10 +7,13 @@ import { useT } from "@/lib/i18n";
 import { parseSerials } from "@/lib/calc";
 import type { Category, Product } from "@/lib/types";
 import { useWarehouse } from "@/lib/warehouse";
+import { useAuth } from "@/lib/auth";
 import { Alert, Button, Input, Select, Textarea } from "@/components/ui";
 
 export function ProductForm({ product, onSaved, onCancel }: { product?: Product | null; onSaved: (p: Product) => void; onCancel: () => void }) {
   const t = useT();
+  const { business } = useAuth();
+  const med = product as (Product & { genericName?: string | null; strength?: string | null; dosageForm?: string | null; manufacturer?: string | null; rxRequired?: boolean }) | null | undefined;
   const { data: categories } = useApi<Category[]>("/api/categories");
   const [f, setF] = useState({
     name: product?.name ?? "",
@@ -26,8 +29,14 @@ export function ProductForm({ product, onSaved, onCancel }: { product?: Product 
     trackSerial: product?.trackSerial ?? false,
     batchNo: "",
     expiryDate: "",
-    serials: ""
+    serials: "",
+    genericName: med?.genericName ?? "",
+    strength: med?.strength ?? "",
+    dosageForm: med?.dosageForm ?? "",
+    manufacturer: med?.manufacturer ?? "",
+    rxRequired: med?.rxRequired ?? false
   });
+  const pharmacy = business?.businessType === "PHARMACY";
   const { warehouseId, current } = useWarehouse();
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -49,6 +58,13 @@ export function ProductForm({ product, onSaved, onCancel }: { product?: Product 
     if (f.sku.trim()) body.sku = f.sku.trim();
     if (f.costPrice !== "") body.costPrice = f.costPrice;
     body.trackBatch = f.trackBatch;
+    if (pharmacy) {
+      body.genericName = f.genericName || null;
+      body.strength = f.strength || null;
+      body.dosageForm = f.dosageForm || null;
+      body.manufacturer = f.manufacturer || null;
+      body.rxRequired = f.rxRequired;
+    }
     body.trackSerial = f.trackSerial;
     if (!product) {
       if (f.trackSerial) {
@@ -99,6 +115,23 @@ export function ProductForm({ product, onSaved, onCancel }: { product?: Product 
           <Input label={t("Opening stock")} name="openingStock" type="number" step="0.001" min="0" value={f.openingStock} onChange={set("openingStock")} hint={current ? `🏬 ${current.name}` : undefined} />
         )}
       </div>
+      {pharmacy && (
+        <fieldset className="grid grid-cols-2 gap-3 rounded-xl border border-teal-200 bg-teal-50/50 p-3">
+          <legend className="px-1 text-xs font-semibold text-teal-700">💊 {t("Medicine details")}</legend>
+          <Input label={t("Generic name")} name="genericName" value={f.genericName} onChange={set("genericName")} placeholder="Paracetamol" />
+          <Input label={t("Strength")} name="strength" value={f.strength} onChange={set("strength")} placeholder="500 mg" />
+          <Input label={t("Form")} name="dosageForm" value={f.dosageForm} onChange={set("dosageForm")} list="dosage-forms" />
+          <Input label={t("Company")} name="manufacturer" value={f.manufacturer} onChange={set("manufacturer")} />
+          <label className="col-span-2 flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={f.rxRequired} onChange={(e) => setF({ ...f, rxRequired: e.target.checked })} /> {t("Prescription required (Rx)")}
+          </label>
+          <datalist id="dosage-forms">
+            {["Tablet", "Capsule", "Syrup", "Suspension", "Injection", "Drop", "Cream", "Ointment", "Inhaler", "Sachet"].map((x) => (
+              <option key={x} value={x} />
+            ))}
+          </datalist>
+        </fieldset>
+      )}
       <div className="flex flex-wrap gap-4 rounded-lg bg-slate-50 p-3 text-sm">
         <label className="flex items-center gap-2">
           <input type="checkbox" name="trackBatch" checked={f.trackBatch} onChange={(e) => setF({ ...f, trackBatch: e.target.checked })} />

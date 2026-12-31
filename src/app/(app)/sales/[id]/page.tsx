@@ -12,6 +12,7 @@ import type { Sale } from "@/lib/types";
 import { Invoice, PrintBar, usePrintPaper, useStoredPaper } from "@/components/Invoice";
 import { Button, ErrorBox, Modal, Spinner } from "@/components/ui";
 import { BookShipmentForm } from "@/components/Courier";
+import { ShareButton } from "@/components/Share";
 
 export default function SaleInvoicePage() {
   const { id } = useParams<{ id: string }>();
@@ -35,6 +36,7 @@ export default function SaleInvoicePage() {
             <Button variant="secondary" onClick={() => downloadApi(`/api/export/sales/${id}`, { format: "pdf" }, `${data.invoiceNo}.pdf`).catch((e) => alert(errorMessage(e)))}>
               ⬇ PDF
             </Button>
+            <ShareButton kind="sales" id={data.id} />
             <Button variant="secondary" onClick={() => setReturning(true)} disabled={!can("OWNER", "MANAGER", "STAFF")}>
               ↩ {t("Return items")}
             </Button>

@@ -36,23 +36,23 @@ export function ForecastChart({
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={label ?? "forecast chart"}>
       {ticks.map((v, i) => (
         <g key={i}>
-          <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} stroke="#e2e8f0" />
-          <text x={pad.l - 4} y={y(v) + 3} textAnchor="end" fontSize="10" fill="#64748b">
+          <line x1={pad.l} x2={W - pad.r} y1={y(v)} y2={y(v)} className="stroke-slate-200" />
+          <text x={pad.l - 4} y={y(v) + 3} textAnchor="end" fontSize="10" className="fill-slate-500">
             {Math.round(v * 10) / 10}
           </text>
         </g>
       ))}
-      {off > 0 && days.length > 0 && <line x1={x(off - 0.5)} x2={x(off - 0.5)} y1={pad.t} y2={H - pad.b} stroke="#cbd5e1" strokeDasharray="3 3" />}
-      {band && <path d={band} fill="#a7f3d0" opacity="0.5" />}
+      {off > 0 && days.length > 0 && <line x1={x(off - 0.5)} x2={x(off - 0.5)} y1={pad.t} y2={H - pad.b} className="stroke-slate-300" strokeDasharray="3 3" />}
+      {band && <path d={band} className="fill-emerald-200" opacity="0.6" />}
       <path d={hist} fill="none" stroke="#0f766e" strokeWidth="1.8" />
       <path d={fc} fill="none" stroke="#059669" strokeWidth="2" strokeDasharray="5 4" />
       {history[0] && (
-        <text x={pad.l} y={H - 6} fontSize="10" fill="#64748b">
+        <text x={pad.l} y={H - 6} fontSize="10" className="fill-slate-500">
           {history[0].date}
         </text>
       )}
       {days.length > 0 && (
-        <text x={W - pad.r} y={H - 6} fontSize="10" fill="#64748b" textAnchor="end">
+        <text x={W - pad.r} y={H - 6} fontSize="10" className="fill-slate-500" textAnchor="end">
           {days[days.length - 1].date}
         </text>
       )}

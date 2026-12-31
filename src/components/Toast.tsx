@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { cn } from "./ui";
+import { useT } from "@/lib/i18n";
 
 export type ToastTone = "success" | "error" | "info";
 interface ToastItem {
@@ -20,6 +21,7 @@ const ICON: Record<ToastTone, string> = { success: "✓", error: "!", info: "i" 
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<ToastItem[]>([]);
+  const t = useT();
   const seq = useRef(0);
 
   const dismiss = useCallback((id: number) => {
@@ -62,7 +64,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
               {ICON[x.tone]}
             </span>
             <div className="min-w-0 flex-1 text-slate-800">{x.message}</div>
-            <button onClick={() => dismiss(x.id)} className="text-slate-400 hover:text-slate-700" aria-label="Close">
+            <button onClick={() => dismiss(x.id)} className="text-slate-400 hover:text-slate-700" aria-label={t("Close")}>
               ✕
             </button>
           </div>

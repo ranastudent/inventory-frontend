@@ -8,8 +8,10 @@ import { useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { pick, rowsOf } from "@/lib/pick";
 import { BarChart, Button, Card, cn, ErrorBox, PageHeader, Spinner, Stat, Table, Td } from "@/components/ui";
+import { Tabs } from "@/components/kit";
+import { AbcReport, HourlyReport, MarginsReport, StaffReport, VatReport } from "@/components/AdvancedReports";
 
-type Tab = "sales" | "pl" | "stock" | "top" | "dead";
+type Tab = "sales" | "pl" | "stock" | "top" | "dead" | "hourly" | "staff" | "margins" | "abc" | "vat";
 
 function DateRange({ from, to, setFrom, setTo }: { from: string; to: string; setFrom: (v: string) => void; setTo: (v: string) => void }) {
   const { t } = useI18n();
@@ -284,27 +286,27 @@ export default function ReportsPage() {
     { id: "pl", label: t("Profit & loss") },
     { id: "stock", label: t("Stock valuation") },
     { id: "top", label: t("Top products") },
-    { id: "dead", label: t("Dead stock") }
+    { id: "dead", label: t("Dead stock") },
+    { id: "hourly", label: t("Busy hours") },
+    { id: "staff", label: t("Staff & commission") },
+    { id: "margins", label: t("Margins") },
+    { id: "abc", label: t("ABC analysis") },
+    { id: "vat", label: t("VAT") }
   ];
   return (
     <div>
       <PageHeader title={t("Reports")} />
-      <div className="no-print mb-4 flex flex-wrap gap-1 border-b border-slate-200">
-        {tabs.map((x) => (
-          <button
-            key={x.id}
-            onClick={() => setTab(x.id)}
-            className={cn("-mb-px border-b-2 px-3 py-2 text-sm", tab === x.id ? "border-emerald-600 font-medium text-emerald-700" : "border-transparent text-slate-600 hover:text-slate-900")}
-          >
-            {x.label}
-          </button>
-        ))}
-      </div>
+      <Tabs value={tab} onChange={setTab} tabs={tabs} className="mb-4" />
       {tab === "sales" && <SalesReport />}
       {tab === "pl" && <ProfitLoss />}
       {tab === "stock" && <StockValuation />}
       {tab === "top" && <TopProducts />}
       {tab === "dead" && <DeadStock />}
+      {tab === "hourly" && <HourlyReport />}
+      {tab === "staff" && <StaffReport />}
+      {tab === "margins" && <MarginsReport />}
+      {tab === "abc" && <AbcReport />}
+      {tab === "vat" && <VatReport />}
     </div>
   );
 }

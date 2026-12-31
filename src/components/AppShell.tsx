@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { cn } from "./ui";
 import { Mascot, MascotMessage } from "./Mascot";
 import { ThemeToggle } from "./ThemeToggle";
-import { visibleNav } from "./nav";
+import { navItems, visibleNav } from "./nav";
 import { useI18n } from "@/lib/i18n";
 import { LangSwitch } from "./LangSwitch";
 import { AssistantPanel } from "./ai";
@@ -19,7 +19,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { t } = useI18n();
+  const { t, dateTime } = useI18n();
   const isManager = user?.role === "OWNER" || user?.role === "MANAGER";
   const { data: alerts, reload: reloadAlerts } = useApi<{ unread?: number }>(isManager ? "/api/alerts" : null, { unread: true, pageSize: 1 });
   useEffect(() => {
@@ -44,7 +44,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </div>
     );
 
-  const items = visibleNav(user.role, undefined, { superadmin: !!adminStats });
+  const items = visibleNav(user.role, undefined, { superadmin: !!adminStats, pharmacy: business?.businessType === "PHARMACY" });
+  // Section headings: carry the last heading forward so a hidden first item does not drop it
+  let lastSection = "";
+  const sectionOf = new Map<string, string>();
+  for (const i of navItems) {
+    if (i.section) lastSection = i.section;
+    sectionOf.set(i.href, lastSection);
+  }
 
   return (
     <div className="flex min-h-screen">
@@ -67,11 +74,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <WarehouseSelect />
         </div>
         <nav className="min-h-0 flex-1 space-y-0.5 overflow-y-auto p-2">
-          {items.map((item) => {
+          {items.map((item, idx) => {
             const active = pathname === item.href || pathname.startsWith(item.href + "/");
+            const section = sectionOf.get(item.href) ?? "";
+            const heading = section && (idx === 0 || sectionOf.get(items[idx - 1].href) !== section) ? section : "";
             return (
+              <div key={item.href}>
+                {heading && <p className="px-3 pb-1 pt-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400 first:pt-1">{t(heading)}</p>}
               <Link
-                key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
@@ -84,6 +94,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="flex-1">{t(item.label)}</span>
                 {item.href === "/alerts" && unread > 0 && <span aria-hidden className="rounded-full bg-rose-600 px-1.5 text-[10px] font-semibold text-white">{unread}</span>}
               </Link>
+              </div>
             );
           })}
         </nav>
@@ -107,6 +118,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ThemeToggle />
           <LangSwitch />
         </header>
+        {business?.isDemo && (
+          <div className="no-print flex flex-wrap items-center justify-center gap-2 bg-gradient-to-r from-amber-100 via-amber-50 to-emerald-50 px-4 py-1.5 text-center text-xs text-amber-900">
+            <span>🧪 {t("Demo shop with sample data")}</span>
+            {business.demoExpiresAt && <span>· {t("deleted on {date}", { date: dateTime(business.demoExpiresAt) })}</span>}
+            <Link href="/register" className="font-semibold underline">
+              {t("Create your own free account")}
+            </Link>
+          </div>
+        )}
         <main className="flex-1 p-4 md:p-6">
           <div key={pathname} className="page-enter">
             {children}

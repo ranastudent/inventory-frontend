@@ -12,6 +12,7 @@ import { CourierSettingsCard } from "@/components/Courier";
 import { ChatbotSettingsCard } from "@/components/Chatbot";
 import { AiNotConfigured } from "@/components/ai";
 import { isAiNotConfigured } from "@/lib/ai";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 interface BusinessSettings {
   name: string;
@@ -22,6 +23,8 @@ interface BusinessSettings {
   invoiceFooter?: string | null;
   language?: "bn" | "en";
   aiDailyLimit?: number;
+  businessType?: "GENERAL" | "PHARMACY";
+  rxEnforce?: boolean;
 }
 
 export default function SettingsPage() {
@@ -55,7 +58,9 @@ export default function SettingsPage() {
           address: f.address || null,
           vatPercent: f.vatPercent === "" ? null : f.vatPercent,
           invoiceFooter: f.invoiceFooter || null,
-          language: f.language ?? "bn"
+          language: f.language ?? "bn",
+          businessType: f.businessType ?? "GENERAL",
+          rxEnforce: !!f.rxEnforce
         }
       });
       await refresh();
@@ -76,6 +81,10 @@ export default function SettingsPage() {
             <option value="en">English</option>
             <option value="bn">বাংলা</option>
           </Select>
+          <div className="sm:col-span-3">
+            <span className="mb-1 block text-sm font-medium text-slate-700">{t("Theme")}</span>
+            <ThemeToggle />
+          </div>
           <label className="flex items-center gap-2 self-end pb-2 text-sm">
             <input type="checkbox" checked={bnDigits} onChange={(e) => setBnDigits(e.target.checked)} disabled={lang !== "bn"} />
             {t("Bangla digits")} ({d("0123456789")})
@@ -105,6 +114,18 @@ export default function SettingsPage() {
             </div>
             <Input label={t("Address")} name="address" value={f.address ?? ""} onChange={set("address")} />
             <Textarea label={t("Invoice footer")} name="invoiceFooter" rows={2} value={f.invoiceFooter ?? ""} onChange={set("invoiceFooter")} />
+            <div className="rounded-xl border border-teal-200 bg-teal-50/60 p-3">
+              <label className="flex items-center gap-2 text-sm font-medium">
+                <input type="checkbox" checked={f.businessType === "PHARMACY"} onChange={(e) => setF({ ...f, businessType: e.target.checked ? "PHARMACY" : "GENERAL" })} />
+                💊 {t("Pharmacy mode (generic names, alternatives, prescriptions)")}
+              </label>
+              {f.businessType === "PHARMACY" && (
+                <label className="mt-2 flex items-center gap-2 pl-6 text-sm">
+                  <input type="checkbox" checked={!!f.rxEnforce} onChange={(e) => setF({ ...f, rxEnforce: e.target.checked })} />
+                  {t("Require a prescription when selling Rx medicines")}
+                </label>
+              )}
+            </div>
             <div className="flex justify-end">
               <Button type="submit" loading={saving}>
                 {t("Save")}
