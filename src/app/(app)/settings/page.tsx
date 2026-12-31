@@ -8,6 +8,8 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { useStoredPaper } from "@/components/Invoice";
 import { Alert, Button, Card, Input, PageHeader, Select, Spinner, Textarea } from "@/components/ui";
 import { SmsSettingsCard } from "@/components/SmsSettings";
+import { CourierSettingsCard } from "@/components/Courier";
+import { ChatbotSettingsCard } from "@/components/Chatbot";
 import { AiNotConfigured } from "@/components/ai";
 import { isAiNotConfigured } from "@/lib/ai";
 
@@ -114,6 +116,8 @@ export default function SettingsPage() {
       )}
       {owner && <AiStatusCard />}
       {owner && <SmsSettingsCard />}
+      {owner && <CourierSettingsCard />}
+      {owner && <ChatbotSettingsCard />}
     </div>
   );
 }

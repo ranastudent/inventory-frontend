@@ -24,6 +24,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (isManager) reloadAlerts();
   }, [pathname]);
   const unread = Number(alerts?.unread ?? 0);
+  // Super admins are configured on the server; everyone else gets 403 here
+  const { data: adminStats } = useApi<{ businesses?: number }>(user ? "/api/admin/stats" : null);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -35,7 +37,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) return <Spinner />;
 
-  const items = visibleNav(user.role);
+  const items = visibleNav(user.role, undefined, { superadmin: !!adminStats });
 
   return (
     <div className="flex min-h-screen">

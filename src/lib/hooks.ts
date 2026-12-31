@@ -50,6 +50,10 @@ export function errorMessage(e: unknown): string {
   if (!e) return "";
   if (e instanceof ApiError) {
     const d = e.details as any;
+    if (e.status === 402) {
+      const used = d && d.limit != null ? ` (${d.used ?? "?"}/${d.limit})` : "";
+      return `${e.message}${used}. Upgrade the plan on the Subscription page.`;
+    }
     if (Array.isArray(d) && d.length) {
       return `${e.message}: ${d.map((x: any) => (x.path ? `${[].concat(x.path).join(".")}: ${x.message}` : x.message ?? String(x))).join(", ")}`;
     }

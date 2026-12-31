@@ -11,6 +11,7 @@ import { useI18n } from "@/lib/i18n";
 import type { Sale } from "@/lib/types";
 import { Invoice, PrintBar, usePrintPaper, useStoredPaper } from "@/components/Invoice";
 import { Button, ErrorBox, Modal, Spinner } from "@/components/ui";
+import { BookShipmentForm } from "@/components/Courier";
 
 export default function SaleInvoicePage() {
   const { id } = useParams<{ id: string }>();
@@ -18,6 +19,8 @@ export default function SaleInvoicePage() {
   const { data, error, reload } = useApi<Sale>(`/api/sales/${id}`);
   const [size, setSize] = useStoredPaper();
   const [returning, setReturning] = useState(false);
+  const [shipping, setShipping] = useState(false);
+  const [shipped, setShipped] = useState("");
   const { can } = useAuth();
   usePrintPaper(size);
   if (error) return <ErrorBox error={error} onRetry={reload} />;
@@ -35,6 +38,11 @@ export default function SaleInvoicePage() {
             <Button variant="secondary" onClick={() => setReturning(true)} disabled={!can("OWNER", "MANAGER", "STAFF")}>
               ↩ {t("Return items")}
             </Button>
+            {can("OWNER", "MANAGER") && (
+              <Button variant="secondary" onClick={() => setShipping(true)}>
+                🛵 {t("Book delivery")}
+              </Button>
+            )}
             <Link href="/sales/new">
               <Button variant="secondary">+ {t("New sale")}</Button>
             </Link>
@@ -44,7 +52,27 @@ export default function SaleInvoicePage() {
           </>
         }
       />
+      {shipped && (
+        <p className="no-print mb-3 rounded-lg bg-emerald-50 p-2 text-sm text-emerald-800">
+          🛵 {t("Delivery booked")}: {shipped}{" "}
+          <Link href="/shipments" className="underline">
+            {t("Track")}
+          </Link>
+        </p>
+      )}
       <Invoice doc={data} kind="sale" size={size} />
+      <Modal open={shipping} onClose={() => setShipping(false)} title={t("Book delivery")}>
+        {shipping && (
+          <BookShipmentForm
+            saleId={data.id}
+            defaults={{ name: data.customer?.name, phone: data.customer?.phone ?? undefined, address: data.customer?.address ?? undefined }}
+            onDone={(s) => {
+              setShipping(false);
+              setShipped(s.trackingCode ?? s.consignmentId ?? s.id);
+            }}
+          />
+        )}
+      </Modal>
       <Modal open={returning} onClose={() => setReturning(false)} title={t("Return items")} wide>
         {returning && (
           <ReturnForm

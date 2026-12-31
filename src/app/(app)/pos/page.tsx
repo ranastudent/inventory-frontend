@@ -10,6 +10,7 @@ import { num } from "@/lib/format";
 import { PAYMENT_METHODS, type Paged, type Party, type PaymentMethod, type Product, type Sale } from "@/lib/types";
 import { PartyPicker, ProductPicker, type PickerHandle } from "@/components/pickers";
 import { CameraScanner } from "@/components/CameraScanner";
+import { VoiceSaleButton } from "@/components/VoiceSale";
 import { Invoice, printReceipt, usePrintPaper } from "@/components/Invoice";
 import { Alert, Button, cn, Modal } from "@/components/ui";
 
@@ -21,6 +22,7 @@ export default function PosPage() {
   const [tendered, setTendered] = useState("");
   const [discount, setDiscount] = useState("");
   const [err, setErr] = useState("");
+  const [voiceMsg, setVoiceMsg] = useState("");
   const [saving, setSaving] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
   const [receipt, setReceipt] = useState<Sale | null>(null);
@@ -114,7 +116,20 @@ export default function PosPage() {
           <Button variant="secondary" onClick={() => setScanOpen(true)} aria-label={t("Scan with camera")}>
             📷
           </Button>
+          <VoiceSaleButton
+            onAdd={(p, q) => add(p, q)}
+            onApply={(a) => {
+              if (a.customer) setCustomer(a.customer as Party);
+              if (a.method) setMethod(a.method);
+              if (a.paid !== undefined) setTendered(String(a.paid));
+            }}
+            onMessage={(text, ok) => {
+              setVoiceMsg(ok ? text : "");
+              setErr(ok ? "" : text);
+            }}
+          />
         </div>
+        {voiceMsg && <p className="mt-2 text-xs text-emerald-700">{voiceMsg}</p>}
         {err && (
           <div className="mt-2">
             <Alert>{err}</Alert>
