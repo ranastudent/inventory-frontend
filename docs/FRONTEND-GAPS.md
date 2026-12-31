@@ -43,3 +43,9 @@ admin) were already covered. **Everything added in backend phases 5–6 had no U
 - "Sathi green" identity (emerald→teal, amber accents, glass header) as theme tokens.
 - Motion: page transitions, staggered entrances, hover/press, skeletons, count-up stats, toasts — all off under `prefers-reduced-motion`.
 - Original mascot "Sathi" (a cardboard-box shopkeeper, inline SVG) on login/register, empty states, loading, 404/offline, sale success (confetti) and low-stock alerts.
+
+## Screenshots
+
+Before/after shots from the live site are in [`docs/screenshots/`](screenshots/)
+(`before-*` = the old design, `after-*` = this refresh, in light/dark, বাংলা/English, desktop and mobile;
+`after-invoice-*` shows that the invoice stays light in dark mode and in print).
