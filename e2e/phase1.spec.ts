@@ -43,7 +43,7 @@ test("phase 1: products, parties, purchase, sale, invoice, payment, reports, use
     await dialog.getByLabel("Reason / note").fill("damaged");
     await dialog.getByRole("button", { name: "Save" }).click();
     await expect(page.getByRole("cell", { name: "damaged" })).toBeVisible();
-    await expect(page.getByText("9 pcs")).toBeVisible();
+    await expect(page.getByText("9 pcs").first()).toBeVisible();
   });
 
   await test.step("supplier and customer", async () => {
