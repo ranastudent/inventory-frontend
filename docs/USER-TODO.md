@@ -8,6 +8,8 @@ matching show a friendly "AI not configured" message; without an SMS gateway, du
 reminders are logged but not sent.
 
 ## 1. Android signing key (needed for a store-ready, Chrome-verified APK)
+
+**Done (2026-12-31):** the four `ANDROID_*` repository secrets are set; v1.0.2 is signed with the release key, matches `assetlinks.json`, and opens without an address bar. Keep `stocksathi.jks` and its password safe: every future update must be signed with the same key. The steps below are kept for reference.
 The automated session could not write GitHub Actions secrets (the proxy it runs behind
 blocks that API), so the Android workflow currently signs each APK with a **temporary
 key**. The app installs and works, but because the key changes it is not verified by
