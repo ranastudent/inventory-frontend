@@ -8,7 +8,10 @@ mkdir -p "$OUT"
 adb wait-for-device
 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
 adb shell input keyevent 82 || true
-sleep 20  # let System UI finish starting before the app is launched
+sleep 45  # let System UI and the launcher finish starting before the app is launched
+# Show the home screen once so the launcher finishes its first-run work before the test
+adb shell input keyevent KEYCODE_HOME || true
+sleep 15
 adb logcat -c || true
 # A fresh emulator's Chrome shows its first-run screens; real phones have done that already.
 adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
@@ -52,7 +55,11 @@ run_check() {
     fi
     # The emulator itself sometimes shows "System UI isn't responding": keep waiting
     if grep -q "isn&apos;t responding\|isn't responding" "$OUT/ui.xml" 2>/dev/null; then
-      tap_text "Wait" || adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+      # A frozen system app (launcher, System UI): close it so Android restarts it
+      tap_text "Close app" || tap_text "Wait" || adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+      anr=$((${anr:-0} + 1))
+      # Bring the app back to the front after the dialog
+      if [ $((anr % 3)) = 0 ]; then adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null; fi
       continue
     fi
     tap_text "Use without an account|Accept &amp; continue|Accept & continue|No thanks|No, thanks|Got it|Continue" && continue
