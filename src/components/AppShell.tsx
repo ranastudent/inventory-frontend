@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { useAuth, type Role } from "@/lib/auth";
+import { useAuth } from "@/lib/auth";
 import { cn, Spinner } from "./ui";
-import { navItems } from "./nav";
+import { visibleNav } from "./nav";
+import { useI18n } from "@/lib/i18n";
+import { LangSwitch } from "./LangSwitch";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, business, loading, logout } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login");
@@ -21,7 +24,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) return <Spinner />;
 
-  const items = navItems.filter((i) => !i.roles || i.roles.includes(user.role as Role));
+  const items = visibleNav(user.role);
 
   return (
     <div className="flex min-h-screen">
@@ -51,27 +54,31 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 )}
               >
                 <span aria-hidden className="w-5 text-center">{item.icon}</span>
-                {item.label}
+                {t(item.label)}
               </Link>
             );
           })}
         </nav>
         <div className="absolute inset-x-0 bottom-0 border-t border-slate-100 p-3">
-          <p className="truncate text-xs text-slate-500">
-            {user.name} · {user.role}
-          </p>
+          <div className="flex items-center justify-between gap-2">
+            <p className="truncate text-xs text-slate-500">
+              {user.name} · {t(user.role)}
+            </p>
+            <LangSwitch />
+          </div>
           <button onClick={logout} className="mt-1 text-xs font-medium text-rose-600 hover:underline">
-            Logout
+            {t("Logout")}
           </button>
         </div>
       </aside>
       {open && <div className="fixed inset-0 z-30 bg-slate-900/30 md:hidden" onClick={() => setOpen(false)} />}
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="no-print flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 md:hidden">
-          <button onClick={() => setOpen(true)} className="rounded p-1.5 hover:bg-slate-100" aria-label="Open menu">
+          <button onClick={() => setOpen(true)} className="rounded p-1.5 hover:bg-slate-100" aria-label={t("Open menu")}>
             ☰
           </button>
-          <span className="font-semibold">StockSathi</span>
+          <span className="flex-1 font-semibold">StockSathi</span>
+          <LangSwitch />
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
       </div>

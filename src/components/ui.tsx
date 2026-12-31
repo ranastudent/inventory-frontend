@@ -1,6 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
+import { useT } from "@/lib/i18n";
 
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -151,6 +152,7 @@ export function Badge({ children, tone = "slate" }: { children: React.ReactNode;
 }
 
 export function Table({ head, children, empty }: { head: React.ReactNode[]; children: React.ReactNode; empty?: boolean }) {
+  const t = useT();
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
@@ -165,7 +167,7 @@ export function Table({ head, children, empty }: { head: React.ReactNode[]; chil
         </thead>
         <tbody className="divide-y divide-slate-100">{children}</tbody>
       </table>
-      {empty && <p className="py-8 text-center text-sm text-slate-500">No records yet</p>}
+      {empty && <p className="py-8 text-center text-sm text-slate-500">{t("No records yet")}</p>}
     </div>
   );
 }
@@ -175,13 +177,14 @@ export function Td({ children, className }: { children?: React.ReactNode; classN
 }
 
 export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
+  const t = useT();
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={cn("mt-10 w-full rounded-xl bg-white shadow-xl", wide ? "max-w-3xl" : "max-w-lg")}>
+      <div className={cn("mt-6 w-full rounded-xl bg-white shadow-xl md:mt-10", wide ? "max-w-3xl" : "max-w-lg")}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <h3 className="font-semibold">{title}</h3>
-          <button onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Close">
+          <button onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label={t("Close")}>
             ✕
           </button>
         </div>
@@ -207,4 +210,70 @@ export function Spinner() {
       <span className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
     </div>
   );
+}
+
+export function Pagination({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (p: number) => void }) {
+  const t = useT();
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  if (total <= pageSize) return null;
+  return (
+    <div className="mt-3 flex items-center justify-between text-sm text-slate-600">
+      <span>{t("Page {page} of {pages} · {total} records", { page, pages, total })}</span>
+      <div className="flex gap-2">
+        <Button size="sm" variant="secondary" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          {t("Previous")}
+        </Button>
+        <Button size="sm" variant="secondary" disabled={page >= pages} onClick={() => onPage(page + 1)}>
+          {t("Next")}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+  const t = useT();
+  if (!error) return null;
+  const msg = error instanceof Error ? error.message : String(error);
+  return (
+    <Alert>
+      <span>{msg}</span>
+      {onRetry && (
+        <button onClick={onRetry} className="ml-2 font-medium underline">
+          {t("Retry")}
+        </button>
+      )}
+    </Alert>
+  );
+}
+
+/** Simple dependency-free bar chart (SVG) for small series like last-7-days sales. */
+export function BarChart({ data, format, height = 160 }: { data: { label: string; value: number }[]; format?: (v: number) => string; height?: number }) {
+  const max = Math.max(1, ...data.map((d) => d.value));
+  const w = 100 / Math.max(1, data.length);
+  return (
+    <div>
+      <svg viewBox={`0 0 100 ${height / 2}`} className="w-full" style={{ height }} preserveAspectRatio="none" role="img" aria-label="chart">
+        {data.map((d, i) => {
+          const h = (d.value / max) * (height / 2 - 4);
+          return (
+            <rect key={i} x={i * w + w * 0.15} y={height / 2 - h} width={w * 0.7} height={Math.max(h, 0.5)} rx={1} className="fill-emerald-500">
+              <title>{`${d.label}: ${format ? format(d.value) : d.value}`}</title>
+            </rect>
+          );
+        })}
+      </svg>
+      <div className="mt-1 flex text-[10px] text-slate-500">
+        {data.map((d, i) => (
+          <div key={i} className="truncate text-center" style={{ width: `${w}%` }} title={format ? format(d.value) : String(d.value)}>
+            {d.label}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function EmptyState({ children }: { children: React.ReactNode }) {
+  return <p className="py-8 text-center text-sm text-slate-500">{children}</p>;
 }
