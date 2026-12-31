@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useState } from "react";
 import { daysAgoBd, todayBd } from "@/lib/calc";
-import { downloadCsv } from "@/lib/download";
+import { ExportButtons } from "@/components/ExportButtons";
 import { useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { pick, rowsOf } from "@/lib/pick";
 import { BarChart, Button, Card, cn, ErrorBox, PageHeader, Spinner, Stat, Table, Td } from "@/components/ui";
 
-type Tab = "sales" | "stock" | "top" | "dead";
+type Tab = "sales" | "pl" | "stock" | "top" | "dead";
 
 function DateRange({ from, to, setFrom, setTo }: { from: string; to: string; setFrom: (v: string) => void; setTo: (v: string) => void }) {
   const { t } = useI18n();
@@ -63,9 +63,14 @@ function SalesReport() {
             <Card
               title={t("By day")}
               actions={
-                <Button size="sm" variant="secondary" onClick={() => downloadCsv(`sales-${from}-${to}.csv`, [[t("Date"), t("Invoices"), t("Sales"), t("Profit")], ...days.map((r) => [String(r.date).slice(0, 10), String(r.count ?? ""), String(pick(r, "total", "sales") ?? ""), String(pick(r, "profit") ?? "")])])}>
-                  {t("Export CSV")}
-                </Button>
+                <ExportButtons
+                  filename={`sales-${from}-${to}`}
+                  title={`${t("Sales report")} ${from} – ${to}`}
+                  build={() => ({
+                    head: [t("Date"), t("Invoices"), t("Sales"), t("Profit")],
+                    rows: days.map((r) => [String(r.date).slice(0, 10), String(r.count ?? ""), String(pick(r, "total", "sales") ?? ""), String(pick(r, "profit") ?? "")])
+                  })}
+                />
               }
             >
               <Table head={[t("Date"), t("Invoices"), t("Sales"), t("Profit")]} empty={days.length === 0}>
@@ -75,6 +80,70 @@ function SalesReport() {
                     <Td>{d(r.count ?? "")}</Td>
                     <Td className="tabular-nums">{money(pick(r, "total", "sales", "revenue"))}</Td>
                     <Td className="tabular-nums">{pick(r, "profit") !== undefined ? money(pick(r, "profit")) : "—"}</Td>
+                  </tr>
+                ))}
+              </Table>
+            </Card>
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+function ProfitLoss() {
+  const { t, money } = useI18n();
+  const [from, setFrom] = useState(daysAgoBd(29));
+  const [to, setTo] = useState(todayBd());
+  const { data, error, loading, reload } = useApi<any>("/api/reports/profit-loss", { from, to });
+  const byCat = rowsOf<any>(pick(data, "expensesByCategory", "expenseBreakdown") ?? []);
+  const lines: [string, unknown, string?][] = [
+    [t("Sales revenue"), pick(data, "revenue", "sales", "netSales")],
+    [t("Sales returns"), pick(data, "salesReturns", "returns"), "-"],
+    [t("Cost of goods sold"), pick(data, "cogs", "costOfGoods"), "-"],
+    [t("Gross profit"), pick(data, "grossProfit")],
+    [t("Expenses"), pick(data, "expenses", "totalExpenses"), "-"],
+    [t("Net profit"), pick(data, "netProfit", "profit")]
+  ];
+  return (
+    <div>
+      <DateRange from={from} to={to} setFrom={setFrom} setTo={setTo} />
+      <ErrorBox error={error} onRetry={reload} />
+      {loading && !data ? (
+        <Spinner />
+      ) : (
+        data && (
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card
+              title={t("Profit & loss")}
+              actions={
+                <ExportButtons
+                  filename={`profit-loss-${from}-${to}`}
+                  title={`${t("Profit & loss")} ${from} – ${to}`}
+                  build={() => ({ head: [t("Item"), t("Amount")], rows: [...lines.filter((l) => l[1] !== undefined).map((l) => [l[0], String(l[1])]), ...byCat.map((c) => [`  ${c.category ?? c.name}`, String(c.total ?? c.amount)])] })}
+                />
+              }
+            >
+              <dl className="divide-y divide-slate-100 text-sm">
+                {lines
+                  .filter((l) => l[1] !== undefined)
+                  .map(([label, v, sign]) => (
+                    <div key={label} className={cn("flex justify-between py-2", (label === t("Net profit") || label === t("Gross profit")) && "font-semibold")}>
+                      <dt>{label}</dt>
+                      <dd className={cn("tabular-nums", label === t("Net profit") && (Number(v) < 0 ? "text-rose-600" : "text-emerald-700"))}>
+                        {sign}
+                        {money(v)}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            </Card>
+            <Card title={t("Expenses by category")}>
+              <Table head={[t("Category"), t("Amount")]} empty={byCat.length === 0}>
+                {byCat.map((c) => (
+                  <tr key={c.category ?? c.name}>
+                    <Td>{c.category ?? c.name}</Td>
+                    <Td className="tabular-nums">{money(c.total ?? c.amount)}</Td>
                   </tr>
                 ))}
               </Table>
@@ -105,9 +174,14 @@ function StockValuation() {
           <Card
             title={t("Stock valuation")}
             actions={
-              <Button size="sm" variant="secondary" onClick={() => downloadCsv("stock-valuation.csv", [[t("Product"), "SKU", t("Stock"), t("Cost"), t("Value")], ...rows.map((r) => [r.name, r.sku, String(r.stock), String(r.costPrice ?? ""), String(pick(r, "value", "costValue") ?? "")])])}>
-                {t("Export CSV")}
-              </Button>
+              <ExportButtons
+                filename="stock-valuation"
+                title={t("Stock valuation")}
+                build={() => ({
+                  head: [t("Product"), "SKU", t("Stock"), t("Cost"), t("Value (cost)")],
+                  rows: rows.map((r) => [r.name, r.sku, String(r.stock), String(r.costPrice ?? ""), String(pick(r, "value", "costValue") ?? "")])
+                })}
+              />
             }
           >
             <Table head={[t("Product"), t("Stock"), t("Cost"), t("Value (cost)"), t("Value (sale)")]} empty={rows.length === 0}>
@@ -147,7 +221,16 @@ function TopProducts() {
       {loading && !data ? (
         <Spinner />
       ) : (
-        <Card title={t("Top products")}>
+        <Card
+          title={t("Top products")}
+          actions={
+            <ExportButtons
+              filename={`top-products-${from}-${to}`}
+              title={t("Top products")}
+              build={() => ({ head: [t("Product"), t("Qty sold"), t("Revenue"), t("Profit")], rows: rows.map((r) => [r.name ?? r.product?.name, String(pick(r, "quantity", "qty") ?? ""), String(pick(r, "revenue", "total") ?? ""), String(pick(r, "profit") ?? "")]) })}
+            />
+          }
+        >
           <Table head={["#", t("Product"), t("Qty sold"), t("Revenue"), t("Profit")]} empty={rows.length === 0}>
             {rows.map((r, i) => (
               <tr key={r.productId ?? r.id ?? i}>
@@ -187,7 +270,16 @@ function DeadStock() {
       {loading && !data ? (
         <Spinner />
       ) : (
-        <Card title={t("Dead stock")}>
+        <Card
+          title={t("Dead stock")}
+          actions={
+            <ExportButtons
+              filename="dead-stock"
+              title={t("Dead stock")}
+              build={() => ({ head: [t("Product"), t("Stock"), t("Value (cost)"), t("Last sold")], rows: rows.map((r) => [r.name, String(r.stock), String(pick(r, "value", "costValue", "stockValue") ?? ""), String(pick(r, "lastSoldAt", "lastSaleAt") ?? "")]) })}
+            />
+          }
+        >
           <Table head={[t("Product"), t("Stock"), t("Value (cost)"), t("Last sold")]} empty={rows.length === 0}>
             {rows.map((r, i) => (
               <tr key={r.id ?? r.productId ?? i}>
@@ -211,6 +303,7 @@ export default function ReportsPage() {
   const [tab, setTab] = useState<Tab>("sales");
   const tabs: { id: Tab; label: string }[] = [
     { id: "sales", label: t("Sales report") },
+    { id: "pl", label: t("Profit & loss") },
     { id: "stock", label: t("Stock valuation") },
     { id: "top", label: t("Top products") },
     { id: "dead", label: t("Dead stock") }
@@ -230,6 +323,7 @@ export default function ReportsPage() {
         ))}
       </div>
       {tab === "sales" && <SalesReport />}
+      {tab === "pl" && <ProfitLoss />}
       {tab === "stock" && <StockValuation />}
       {tab === "top" && <TopProducts />}
       {tab === "dead" && <DeadStock />}

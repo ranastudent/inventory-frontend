@@ -8,6 +8,7 @@ import { cn, Spinner } from "./ui";
 import { visibleNav } from "./nav";
 import { useI18n } from "@/lib/i18n";
 import { LangSwitch } from "./LangSwitch";
+import { AssistantPanel } from "./ai";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, business, loading, logout } = useAuth();
@@ -81,6 +82,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <LangSwitch />
         </header>
         <main className="flex-1 p-4 md:p-6">{children}</main>
+        <AssistantPanel />
       </div>
     </div>
   );

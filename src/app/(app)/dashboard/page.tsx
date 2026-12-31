@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { pick, rowsOf } from "@/lib/pick";
 import type { Product, Sale } from "@/lib/types";
+import { AiSummaryCard } from "@/components/ai";
 import { Badge, BarChart, Button, Card, ErrorBox, PageHeader, Spinner, Stat, Table, Td } from "@/components/ui";
 
 export default function DashboardPage() {
@@ -71,6 +72,7 @@ export default function DashboardPage() {
               )}
               {manager && <Stat label={t("Low-stock items")} value={d(Number(pick(data, "lowStockCount", "counts.lowStock") ?? lowStock.length))} tone="amber" />}
             </div>
+            <AiSummaryCard />
             <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
               <Card title={t("Sales – last 7 days")}>
                 <BarChart data={series.map((p) => ({ label: d(date(p.date).slice(0, 6)), value: p.total }))} format={money} />

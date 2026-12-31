@@ -17,3 +17,9 @@ html, body {
   main { padding: 0 !important; }
   .invoice { margin: 0 auto !important; }
 }
+
+@media print {
+  body.print-receipt * { visibility: hidden !important; }
+  body.print-receipt .receipt-print, body.print-receipt .receipt-print * { visibility: visible !important; }
+  body.print-receipt .receipt-print { position: absolute; left: 0; top: 0; }
+}

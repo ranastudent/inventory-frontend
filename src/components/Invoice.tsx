@@ -54,6 +54,7 @@ export function Invoice({ doc, kind, size }: { doc: Sale | Purchase; kind: "sale
           <h2 className={cn("font-bold", thermal ? "text-base" : "text-xl")}>{business?.name}</h2>
           {business?.address && <p className="text-slate-600">{business.address}</p>}
           {business?.phone && <p className="text-slate-600">{business.phone}</p>}
+          {(business as { binNumber?: string | null } | null)?.binNumber && <p className="text-slate-600">BIN: {(business as { binNumber?: string }).binNumber}</p>}
         </div>
         <div className={thermal ? "mt-2" : "text-right"}>
           <p className="font-semibold uppercase">{kind === "sale" ? t("Invoice") : t("Purchase")}</p>
@@ -108,7 +109,7 @@ export function Invoice({ doc, kind, size }: { doc: Sale | Purchase; kind: "sale
         {sale.change !== undefined && Number(sale.change) > 0 && <Row label={t("Change")} value={money(sale.change)} />}
       </div>
       {doc.note && <p className="mt-3 text-slate-600">{doc.note}</p>}
-      {kind === "sale" && <p className="mt-6 text-center text-xs text-slate-500">{t("Thank you for your purchase!")}</p>}
+      {kind === "sale" && <p className="mt-6 whitespace-pre-line text-center text-xs text-slate-500">{(business as { invoiceFooter?: string | null } | null)?.invoiceFooter || t("Thank you for your purchase!")}</p>}
       <p className="mt-1 text-center text-[10px] text-slate-400">StockSathi</p>
     </div>
   );
@@ -135,3 +136,16 @@ export function useStoredPaper(): [PaperSize, (s: PaperSize) => void] {
   };
   return [size, setSize];
 }
+
+/** Prints only the receipt (not the POS screen behind the modal). */
+export function printReceipt() {
+  document.body.classList.add("print-receipt");
+  const off = () => {
+    document.body.classList.remove("print-receipt");
+    window.removeEventListener("afterprint", off);
+  };
+  window.addEventListener("afterprint", off);
+  window.print();
+  setTimeout(off, 2000);
+}
+

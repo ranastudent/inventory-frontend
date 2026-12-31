@@ -12,6 +12,7 @@ export interface NavItem {
 // Labels are English keys translated with t() in the sidebar.
 export const navItems: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: "📊" },
+  { href: "/pos", label: "POS", icon: "🧮" },
   { href: "/products", label: "Products", icon: "📦" },
   { href: "/categories", label: "Categories", icon: "🏷️" },
   { href: "/suppliers", label: "Suppliers", icon: "🚚" },
@@ -19,9 +20,13 @@ export const navItems: NavItem[] = [
   { href: "/purchases", label: "Purchases", icon: "🛒", roles: ["OWNER", "MANAGER"] },
   { href: "/sales", label: "Sales", icon: "🧾" },
   { href: "/payments", label: "Payments / Due", icon: "💳" },
+  { href: "/returns", label: "Returns", icon: "↩️" },
+  { href: "/expenses", label: "Expenses", icon: "💸", roles: ["OWNER", "MANAGER"] },
   { href: "/reports", label: "Reports", icon: "📈", roles: ["OWNER", "MANAGER"] },
+  { href: "/reorder", label: "Reorder (AI)", icon: "✨", roles: ["OWNER", "MANAGER"] },
   { href: "/users", label: "Users", icon: "🔐", roles: ["OWNER"] },
-  { href: "/activity", label: "Activity", icon: "🕘", roles: ["OWNER", "MANAGER"] }
+  { href: "/activity", label: "Activity", icon: "🕘", roles: ["OWNER", "MANAGER"] },
+  { href: "/settings", label: "Settings", icon: "⚙️" }
 ];
 
 export function visibleNav(role: Role | undefined, items: NavItem[] = navItems): NavItem[] {
