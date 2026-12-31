@@ -1,0 +1,210 @@
+"use client";
+
+import { forwardRef } from "react";
+
+export function cn(...classes: (string | false | null | undefined)[]) {
+  return classes.filter(Boolean).join(" ");
+}
+
+type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
+  variant?: "primary" | "secondary" | "danger" | "ghost";
+  size?: "sm" | "md";
+  loading?: boolean;
+};
+
+export function Button({ variant = "primary", size = "md", loading, className, children, disabled, ...rest }: ButtonProps) {
+  const styles = {
+    primary: "bg-emerald-600 text-white hover:bg-emerald-700",
+    secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50",
+    danger: "bg-rose-600 text-white hover:bg-rose-700",
+    ghost: "text-slate-600 hover:bg-slate-100"
+  }[variant];
+  return (
+    <button
+      className={cn(
+        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-60",
+        size === "sm" ? "px-2.5 py-1.5 text-xs" : "px-4 py-2 text-sm",
+        styles,
+        className
+      )}
+      disabled={disabled || loading}
+      {...rest}
+    >
+      {loading && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-current border-t-transparent" />}
+      {children}
+    </button>
+  );
+}
+
+export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { label?: string; hint?: string }>(
+  function Input({ label, hint, className, id, ...rest }, ref) {
+    const inputId = id ?? rest.name;
+    return (
+      <label className="block text-sm" htmlFor={inputId}>
+        {label && <span className="mb-1 block font-medium text-slate-700">{label}</span>}
+        <input
+          ref={ref}
+          id={inputId}
+          className={cn(
+            "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100",
+            className
+          )}
+          {...rest}
+        />
+        {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+      </label>
+    );
+  }
+);
+
+export function Select({
+  label,
+  className,
+  children,
+  id,
+  ...rest
+}: React.SelectHTMLAttributes<HTMLSelectElement> & { label?: string }) {
+  const selectId = id ?? rest.name;
+  return (
+    <label className="block text-sm" htmlFor={selectId}>
+      {label && <span className="mb-1 block font-medium text-slate-700">{label}</span>}
+      <select
+        id={selectId}
+        className={cn(
+          "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100",
+          className
+        )}
+        {...rest}
+      >
+        {children}
+      </select>
+    </label>
+  );
+}
+
+export function Textarea({ label, id, ...rest }: React.TextareaHTMLAttributes<HTMLTextAreaElement> & { label?: string }) {
+  const tid = id ?? rest.name;
+  return (
+    <label className="block text-sm" htmlFor={tid}>
+      {label && <span className="mb-1 block font-medium text-slate-700">{label}</span>}
+      <textarea
+        id={tid}
+        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+        {...rest}
+      />
+    </label>
+  );
+}
+
+export function Card({ className, children, title, actions }: { className?: string; children: React.ReactNode; title?: React.ReactNode; actions?: React.ReactNode }) {
+  return (
+    <section className={cn("rounded-xl border border-slate-200 bg-white shadow-sm", className)}>
+      {(title || actions) && (
+        <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
+          <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
+          {actions}
+        </header>
+      )}
+      <div className="p-4">{children}</div>
+    </section>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-xl font-bold text-slate-900">{title}</h1>
+        {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
+    </div>
+  );
+}
+
+export function Stat({ label, value, tone = "slate", hint }: { label: string; value: React.ReactNode; tone?: "slate" | "emerald" | "amber" | "rose" | "sky"; hint?: string }) {
+  const toneCls = {
+    slate: "text-slate-900",
+    emerald: "text-emerald-700",
+    amber: "text-amber-700",
+    rose: "text-rose-700",
+    sky: "text-sky-700"
+  }[tone];
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+      <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
+      <p className={cn("mt-1 text-2xl font-bold tabular-nums", toneCls)}>{value}</p>
+      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
+    </div>
+  );
+}
+
+export function Badge({ children, tone = "slate" }: { children: React.ReactNode; tone?: "slate" | "emerald" | "amber" | "rose" | "sky" }) {
+  const toneCls = {
+    slate: "bg-slate-100 text-slate-700",
+    emerald: "bg-emerald-50 text-emerald-700",
+    amber: "bg-amber-50 text-amber-700",
+    rose: "bg-rose-50 text-rose-700",
+    sky: "bg-sky-50 text-sky-700"
+  }[tone];
+  return <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium", toneCls)}>{children}</span>;
+}
+
+export function Table({ head, children, empty }: { head: React.ReactNode[]; children: React.ReactNode; empty?: boolean }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+          <tr>
+            {head.map((h, i) => (
+              <th key={i} className="whitespace-nowrap px-3 py-2 font-medium">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">{children}</tbody>
+      </table>
+      {empty && <p className="py-8 text-center text-sm text-slate-500">No records yet</p>}
+    </div>
+  );
+}
+
+export function Td({ children, className }: { children?: React.ReactNode; className?: string }) {
+  return <td className={cn("whitespace-nowrap px-3 py-2", className)}>{children}</td>;
+}
+
+export function Modal({ open, onClose, title, children, wide }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={cn("mt-10 w-full rounded-xl bg-white shadow-xl", wide ? "max-w-3xl" : "max-w-lg")}>
+        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
+          <h3 className="font-semibold">{title}</h3>
+          <button onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label="Close">
+            ✕
+          </button>
+        </div>
+        <div className="p-5">{children}</div>
+      </div>
+    </div>
+  );
+}
+
+export function Alert({ children, tone = "rose" }: { children: React.ReactNode; tone?: "rose" | "emerald" | "amber" | "sky" }) {
+  const toneCls = {
+    rose: "border-rose-200 bg-rose-50 text-rose-700",
+    emerald: "border-emerald-200 bg-emerald-50 text-emerald-700",
+    amber: "border-amber-200 bg-amber-50 text-amber-800",
+    sky: "border-sky-200 bg-sky-50 text-sky-800"
+  }[tone];
+  return <div className={cn("rounded-lg border px-3 py-2 text-sm", toneCls)}>{children}</div>;
+}
+
+export function Spinner() {
+  return (
+    <div className="flex justify-center py-10">
+      <span className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+    </div>
+  );
+}

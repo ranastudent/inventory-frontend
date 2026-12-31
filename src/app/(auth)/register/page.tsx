@@ -1,0 +1,51 @@
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { useAuth } from "@/lib/auth";
+import { Alert, Button, Input } from "@/components/ui";
+
+export default function RegisterPage() {
+  const { register } = useAuth();
+  const router = useRouter();
+  const [form, setForm] = useState({ businessName: "", name: "", email: "", phone: "", password: "" });
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      await register({ ...form, phone: form.phone || undefined });
+      router.replace("/dashboard");
+    } catch (err: any) {
+      setError(err.message ?? "Registration failed");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <h2 className="text-lg font-semibold">Create your business account</h2>
+      {error && <Alert>{error}</Alert>}
+      <Input label="Business name" name="businessName" required minLength={2} value={form.businessName} onChange={set("businessName")} />
+      <Input label="Your name" name="name" required minLength={2} value={form.name} onChange={set("name")} />
+      <Input label="Email" name="email" type="email" required value={form.email} onChange={set("email")} autoComplete="email" />
+      <Input label="Phone (optional)" name="phone" value={form.phone} onChange={set("phone")} />
+      <Input label="Password" name="password" type="password" required minLength={8} value={form.password} onChange={set("password")} hint="At least 8 characters" autoComplete="new-password" />
+      <Button type="submit" loading={loading} className="w-full">
+        Create account
+      </Button>
+      <p className="text-center text-sm text-slate-500">
+        Already have an account?{" "}
+        <Link href="/login" className="font-medium text-emerald-700 hover:underline">
+          Login
+        </Link>
+      </p>
+    </form>
+  );
+}
