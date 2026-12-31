@@ -1,0 +1,13 @@
+{
+  "packageId": "com.stocksathi.app",
+  "host": "stocksathi-web.onrender.com",
+  "name": "StockSathi",
+  "launcherName": "StockSathi",
+  "startUrl": "/dashboard",
+  "themeColor": "#059669",
+  "navigationColor": "#ffffff",
+  "backgroundColor": "#ffffff",
+  "fallbackType": "webview",
+  "minSdkVersion": 24,
+  "keyAlias": "stocksathi"
+}

@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.stocksathi.app",
+      "sha256_cert_fingerprints": ["C8:AC:B6:94:FF:C3:C7:13:5B:62:53:0E:20:08:4A:FB:A5:F1:C4:4B:53:E7:4C:05:77:A2:51:BE:05:4D:B8:75"]
+    }
+  }
+]

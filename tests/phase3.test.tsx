@@ -54,3 +54,22 @@ describe("DueReminderButton", () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain("/api/sms/due-reminder/c1");
   });
 });
+
+import { parseVoiceSale } from "@/lib/voice";
+
+describe("voice sale parsing", () => {
+  it("reads Bangla number words, Bangla digits and units", () => {
+    expect(parseVoiceSale("দুইটা মিনিকেট চাল")).toEqual([{ query: "মিনিকেট চাল", quantity: 2 }]);
+    expect(parseVoiceSale("চিনি ২ কেজি আর ডাল ১")).toEqual([
+      { query: "চিনি", quantity: 2 },
+      { query: "ডাল", quantity: 1 }
+    ]);
+    expect(parseVoiceSale("৩টা সাবান")).toEqual([{ query: "সাবান", quantity: 3 }]);
+    expect(parseVoiceSale("3kg sugar, two soap")).toEqual([
+      { query: "sugar", quantity: 3 },
+      { query: "soap", quantity: 2 }
+    ]);
+    expect(parseVoiceSale("আধা কেজি পেঁয়াজ")).toEqual([{ query: "পেঁয়াজ", quantity: 0.5 }]);
+    expect(parseVoiceSale("ডিম")).toEqual([{ query: "ডিম", quantity: 1 }]);
+  });
+});

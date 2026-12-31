@@ -1,0 +1,9 @@
+{
+  "name": "stocksathi-twa",
+  "private": true,
+  "type": "module",
+  "description": "Generates the StockSathi Android (Trusted Web Activity) project with Bubblewrap",
+  "dependencies": {
+    "@bubblewrap/core": "1.28.1"
+  }
+}

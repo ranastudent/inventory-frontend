@@ -44,3 +44,10 @@ next-env.d.ts
 # playwright
 /test-results/
 /playwright-report/
+
+# Android TWA build output
+android/node_modules/
+android/package-lock.json
+android/twa-build/
+*.jks
+*.keystore

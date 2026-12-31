@@ -1,0 +1,58 @@
+# Things only you (the owner) can do — frontend & Android app
+
+Everything else is automated (CI, Render deploy, smoke tests, APK build, emulator test, release).
+The backend has its own list in `ranastudent/inventory-backend` → `docs/USER-TODO.md`
+(AI key, SMS gateway, cron secret, e-mail). Items there also affect features here:
+without `ANTHROPIC_API_KEY` the AI assistant, daily summary, memo scan and AI column
+matching show a friendly "AI not configured" message; without an SMS gateway, due
+reminders are logged but not sent.
+
+## 1. Android signing key (needed for a store-ready, Chrome-verified APK)
+The automated session could not write GitHub Actions secrets (the proxy it runs behind
+blocks that API), so the Android workflow currently signs each APK with a **temporary
+key**. The app installs and works, but because the key changes it is not verified by
+`/.well-known/assetlinks.json` (on phones with Chrome it opens with a small address bar;
+without Chrome it uses its own web view), and each new build has to be installed after
+uninstalling the old one.
+
+A permanent key was generated for you (its SHA-256 is already in
+`public/.well-known/assetlinks.json`) and handed to you in the chat as
+`stocksathi.jks` plus `storepass.txt`. Keep both somewhere safe and **never commit them**.
+Then, from the folder that holds them:
+
+```bash
+gh secret set ANDROID_KEYSTORE_BASE64 -R ranastudent/inventory-frontend --body "$(base64 -w0 stocksathi.jks)"
+```
+```bash
+gh secret set ANDROID_KEYSTORE_PASSWORD -R ranastudent/inventory-frontend < storepass.txt
+```
+```bash
+gh secret set ANDROID_KEY_PASSWORD -R ranastudent/inventory-frontend < storepass.txt
+```
+```bash
+gh secret set ANDROID_KEY_ALIAS -R ranastudent/inventory-frontend --body stocksathi
+```
+(On macOS use `base64 -i stocksathi.jks` instead of `base64 -w0 stocksathi.jks`.)
+
+Or in the browser: GitHub → repo → Settings → Secrets and variables → Actions → New repository secret.
+
+After that, run **Actions → Android APK → Run workflow** with a new tag (e.g. `v1.0.1`).
+The "Check assetlinks fingerprint" step should print "assetlinks.json matches the signing key".
+If you ever lose the key, create a new one, update the fingerprint in
+`public/.well-known/assetlinks.json`, and set the secrets again (Play Store apps cannot change key
+unless you use Play App Signing).
+
+## 2. Google Play Store (optional)
+- [ ] Create a Google Play Console developer account (one-time USD 25 fee — not done automatically because it is paid).
+- [ ] Build an App Bundle for upload: in the generated project `./gradlew bundleRelease` (or ask for an AAB job to be added).
+- [ ] Turn on Play App Signing and add Play's app-signing SHA-256 to `public/.well-known/assetlinks.json`.
+
+## 3. Render (frontend service `stocksathi-web`)
+- [ ] Optional: a custom domain (Render → stocksathi-web → Settings → Custom Domains). If the domain
+  changes, update `android/twa-config.json` (`host`) and rebuild the APK.
+- The free plan sleeps when idle; the first visit after a while can take ~50 seconds. Nothing paid was enabled.
+
+## 4. Downloading the APK
+The repository is private, so you must be logged in to GitHub to download release assets:
+GitHub → `ranastudent/inventory-frontend` → Releases → `StockSathi-<version>.apk`.
+On the phone allow "Install unknown apps" for your browser/files app when asked.

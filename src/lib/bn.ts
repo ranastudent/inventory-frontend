@@ -504,7 +504,10 @@ export const bn: Record<string, string> = {
   "EXPIRED_STOCK": "মেয়াদোত্তীর্ণ স্টক",
   "INFO": "তথ্য",
   "WARNING": "সতর্কতা",
-  "CRITICAL": "জরুরি"
+  "CRITICAL": "জরুরি",
+  "You are offline": "আপনি অফলাইনে আছেন",
+  "StockSathi needs the internet to load your shop's data. Check your connection and try again.": "আপনার দোকানের তথ্য দেখাতে StockSathi-এর ইন্টারনেট দরকার। সংযোগ দেখে আবার চেষ্টা করুন।",
+  "Try again": "আবার চেষ্টা করুন"
 };
 
 /** Keys passed to t() from variables (enums, API values); the i18n test checks these too. */
