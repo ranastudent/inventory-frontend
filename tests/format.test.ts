@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { money, num, qty, toBanglaDigits } from "@/lib/format";
-import { buildUrl } from "@/lib/api";
+import { API_URL, buildUrl } from "@/lib/api";
 
 describe("format helpers", () => {
   it("parses numbers and decimal strings", () => {
@@ -21,6 +21,6 @@ describe("format helpers", () => {
 
 describe("api url builder", () => {
   it("adds only non-empty query params", () => {
-    expect(buildUrl("/api/products", { q: "soap", page: 1, empty: "" })).toBe("http://localhost:4000/api/products?q=soap&page=1");
+    expect(buildUrl("/api/products", { q: "soap", page: 1, empty: "" })).toBe(`${API_URL}/api/products?q=soap&page=1`);
   });
 });
