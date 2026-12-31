@@ -1,7 +1,8 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
+import { Mascot, type MascotMood } from "./Mascot";
 
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -15,15 +16,15 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Button({ variant = "primary", size = "md", loading, className, children, disabled, ...rest }: ButtonProps) {
   const styles = {
-    primary: "bg-emerald-600 text-white hover:bg-emerald-700",
-    secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50",
-    danger: "bg-rose-600 text-white hover:bg-rose-700",
+    primary: "bg-brand text-white shadow-sm shadow-emerald-900/10 hover:brightness-110",
+    secondary: "bg-white text-slate-700 border border-slate-300 hover:bg-slate-50 hover:border-slate-400",
+    danger: "bg-rose-600 text-white hover:brightness-110",
     ghost: "text-slate-600 hover:bg-slate-100"
   }[variant];
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition disabled:cursor-not-allowed disabled:opacity-60",
+        "press inline-flex items-center justify-center gap-2 rounded-lg font-medium disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100",
         size === "sm" ? "px-2.5 py-1.5 text-xs" : "px-4 py-2 text-sm",
         styles,
         className
@@ -47,7 +48,7 @@ export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTML
           ref={ref}
           id={inputId}
           className={cn(
-            "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100",
+            "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-shadow placeholder:text-slate-400 focus:border-emerald-500 focus:ring-3 focus:ring-emerald-100",
             className
           )}
           {...rest}
@@ -72,7 +73,7 @@ export function Select({
       <select
         id={selectId}
         className={cn(
-          "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100",
+          "w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-shadow placeholder:text-slate-400 focus:border-emerald-500 focus:ring-3 focus:ring-emerald-100",
           className
         )}
         {...rest}
@@ -90,7 +91,7 @@ export function Textarea({ label, id, ...rest }: React.TextareaHTMLAttributes<HT
       {label && <span className="mb-1 block font-medium text-slate-700">{label}</span>}
       <textarea
         id={tid}
-        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
+        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none transition-shadow placeholder:text-slate-400 focus:border-emerald-500 focus:ring-3 focus:ring-emerald-100"
         {...rest}
       />
     </label>
@@ -99,7 +100,7 @@ export function Textarea({ label, id, ...rest }: React.TextareaHTMLAttributes<HT
 
 export function Card({ className, children, title, actions }: { className?: string; children: React.ReactNode; title?: React.ReactNode; actions?: React.ReactNode }) {
   return (
-    <section className={cn("rounded-xl border border-slate-200 bg-white shadow-sm", className)}>
+    <section className={cn("surface rounded-2xl border", className)}>
       {(title || actions) && (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
           <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
@@ -115,13 +116,21 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">{title}</h1>
+        <h1 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">{title}</h1>
         {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
   );
 }
+
+const STAT_BAR = {
+  slate: "from-slate-300 to-slate-400",
+  emerald: "from-emerald-500 to-teal-500",
+  amber: "from-amber-400 to-orange-500",
+  rose: "from-rose-400 to-rose-600",
+  sky: "from-sky-400 to-teal-500"
+};
 
 export function Stat({ label, value, tone = "slate", hint }: { label: string; value: React.ReactNode; tone?: "slate" | "emerald" | "amber" | "rose" | "sky"; hint?: string }) {
   const toneCls = {
@@ -132,7 +141,8 @@ export function Stat({ label, value, tone = "slate", hint }: { label: string; va
     sky: "text-sky-700"
   }[tone];
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+    <div className="surface lift relative overflow-hidden rounded-2xl border p-4">
+      <span aria-hidden className={cn("absolute inset-x-0 top-0 h-1 bg-gradient-to-r", STAT_BAR[tone])} />
       <p className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</p>
       <p className={cn("mt-1 text-2xl font-bold tabular-nums", toneCls)}>{value}</p>
       {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
@@ -151,12 +161,12 @@ export function Badge({ children, tone = "slate" }: { children: React.ReactNode;
   return <span className={cn("inline-flex rounded-full px-2 py-0.5 text-xs font-medium", toneCls)}>{children}</span>;
 }
 
-export function Table({ head, children, empty }: { head: React.ReactNode[]; children: React.ReactNode; empty?: boolean }) {
+export function Table({ head, children, empty, emptyText }: { head: React.ReactNode[]; children: React.ReactNode; empty?: boolean; emptyText?: string }) {
   const t = useT();
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-left text-sm">
-        <thead className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+        <thead className="border-b border-slate-200 bg-slate-50/70 text-xs uppercase tracking-wide text-slate-500">
           <tr>
             {head.map((h, i) => (
               <th key={i} className="whitespace-nowrap px-3 py-2 font-medium">
@@ -165,9 +175,9 @@ export function Table({ head, children, empty }: { head: React.ReactNode[]; chil
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">{children}</tbody>
+        <tbody className="divide-y divide-slate-100 [&>tr]:transition-colors [&>tr:hover]:bg-slate-50/80">{children}</tbody>
       </table>
-      {empty && <p className="py-8 text-center text-sm text-slate-500">{t("No records yet")}</p>}
+      {empty && <EmptyState>{emptyText ?? t("No records yet")}</EmptyState>}
     </div>
   );
 }
@@ -180,8 +190,8 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
   const t = useT();
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4" role="dialog" aria-modal="true" aria-label={title}>
-      <div className={cn("mt-6 w-full rounded-xl bg-white shadow-xl md:mt-10", wide ? "max-w-3xl" : "max-w-lg")}>
+    <div className="animate-fade fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/45 p-4 backdrop-blur-[2px]" role="dialog" aria-modal="true" aria-label={title}>
+      <div className={cn("animate-pop mt-6 w-full rounded-2xl border border-slate-200 bg-white shadow-pop md:mt-10", wide ? "max-w-3xl" : "max-w-lg")}>
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3">
           <h3 className="font-semibold">{title}</h3>
           <button onClick={onClose} className="rounded p-1 text-slate-500 hover:bg-slate-100" aria-label={t("Close")}>
@@ -204,12 +214,68 @@ export function Alert({ children, tone = "rose" }: { children: React.ReactNode; 
   return <div className={cn("rounded-lg border px-3 py-2 text-sm", toneCls)}>{children}</div>;
 }
 
-export function Spinner() {
+export function Skeleton({ className }: { className?: string }) {
+  return <div aria-hidden className={cn("skeleton", className)} />;
+}
+
+/** Loading placeholder shaped like a list of rows (used while a page's data loads). */
+export function Spinner({ rows = 5 }: { rows?: number }) {
+  const t = useT();
   return (
-    <div className="flex justify-center py-10">
-      <span className="h-6 w-6 animate-spin rounded-full border-2 border-emerald-600 border-t-transparent" />
+    <div className="space-y-3 py-4" role="status" aria-label={t("Loading…")}>
+      <Skeleton className="h-5 w-40" />
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-3">
+          <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+          <Skeleton className="h-4 flex-1" />
+          <Skeleton className="hidden h-4 w-24 sm:block" />
+        </div>
+      ))}
     </div>
   );
+}
+
+export function SkeletonStats({ count = 4 }: { count?: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden>
+      {Array.from({ length: count }, (_, i) => (
+        <div key={i} className="surface rounded-2xl border p-4">
+          <Skeleton className="h-3 w-24" />
+          <Skeleton className="mt-3 h-7 w-32" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** Counts up from the previous value to `value` (instant with reduced motion). */
+export function CountUp({ value, format = (v) => String(Math.round(v)), duration = 700 }: { value: number; format?: (v: number) => string; duration?: number }) {
+  const [shown, setShown] = useState(value);
+  const from = useRef(0);
+  useEffect(() => {
+    if (prefersReducedMotion() || typeof requestAnimationFrame !== "function") {
+      setShown(value);
+      from.current = value;
+      return;
+    }
+    const start = performance.now();
+    const a = from.current;
+    let raf = 0;
+    const step = (now: number) => {
+      const p = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - p, 3);
+      setShown(a + (value - a) * eased);
+      if (p < 1) raf = requestAnimationFrame(step);
+      else from.current = value;
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, [value, duration]);
+  return <span className="tabular-nums">{format(shown)}</span>;
 }
 
 export function Pagination({ page, pageSize, total, onPage }: { page: number; pageSize: number; total: number; onPage: (p: number) => void }) {
@@ -254,10 +320,26 @@ export function BarChart({ data, format, height = 160 }: { data: { label: string
   return (
     <div>
       <svg viewBox={`0 0 100 ${height / 2}`} className="w-full" style={{ height }} preserveAspectRatio="none" role="img" aria-label="chart">
+        <defs>
+          <linearGradient id="bar-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#14b8a6" />
+            <stop offset="100%" stopColor="#059669" />
+          </linearGradient>
+        </defs>
         {data.map((d, i) => {
           const h = (d.value / max) * (height / 2 - 4);
           return (
-            <rect key={i} x={i * w + w * 0.15} y={height / 2 - h} width={w * 0.7} height={Math.max(h, 0.5)} rx={1} className="fill-emerald-500">
+            <rect
+              key={i}
+              x={i * w + w * 0.15}
+              y={height / 2 - h}
+              width={w * 0.7}
+              height={Math.max(h, 0.5)}
+              rx={1}
+              fill="url(#bar-grad)"
+              className="origin-bottom [transform-box:fill-box] motion-safe:animate-[grow_.6s_cubic-bezier(.2,.8,.2,1)_both]"
+              style={{ animationDelay: `${i * 50}ms` }}
+            >
               <title>{`${d.label}: ${format ? format(d.value) : d.value}`}</title>
             </rect>
           );
@@ -274,6 +356,13 @@ export function BarChart({ data, format, height = 160 }: { data: { label: string
   );
 }
 
-export function EmptyState({ children }: { children: React.ReactNode }) {
-  return <p className="py-8 text-center text-sm text-slate-500">{children}</p>;
+/** Friendly empty screen: the mascot plus a line of text (and optional action). */
+export function EmptyState({ children, action, mood = "idle" }: { children: React.ReactNode; action?: React.ReactNode; mood?: MascotMood }) {
+  return (
+    <div className="flex flex-col items-center gap-2 py-8 text-center text-sm text-slate-500 animate-pop">
+      <Mascot mood={mood} size={72} className="text-slate-900" />
+      <p>{children}</p>
+      {action}
+    </div>
+  );
 }

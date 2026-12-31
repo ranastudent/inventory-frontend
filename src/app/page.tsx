@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth";
-import { Spinner } from "@/components/ui";
+import { MascotMessage } from "@/components/Mascot";
 
 export default function Home() {
   const { user, loading } = useAuth();
@@ -11,5 +11,9 @@ export default function Home() {
   useEffect(() => {
     if (!loading) router.replace(user ? "/dashboard" : "/login");
   }, [loading, user, router]);
-  return <Spinner />;
+  return (
+    <div className="flex min-h-screen items-center justify-center">
+      <MascotMessage mood="think" />
+    </div>
+  );
 }

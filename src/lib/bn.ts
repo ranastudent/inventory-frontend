@@ -655,6 +655,30 @@ export const bn: Record<string, string> = {
   "Thu": "বৃহঃ",
   "Fri": "শুক্র",
   "Sat": "শনি",
+  "Back to dashboard": "ড্যাশবোর্ডে ফিরুন",
+  "Business type": "ব্যবসার ধরন",
+  "Code": "কোড",
+  "Enter the 6-digit code from your authenticator app, or one of your recovery codes.": "অথেনটিকেটর অ্যাপের ৬ সংখ্যার কোড অথবা একটি রিকভারি কোড দিন।",
+  "Grocery shop demo": "মুদি দোকানের ডেমো",
+  "Just looking? Try a demo shop with sample data (deleted after 24 hours).": "শুধু দেখতে চান? নমুনা তথ্যসহ একটি ডেমো দোকান চালু করুন (২৪ ঘণ্টা পর মুছে যাবে)।",
+  "Loading…": "লোড হচ্ছে…",
+  "Low stock alert": "কম স্টকের সতর্কতা",
+  "Page not found": "পেজটি পাওয়া যায়নি",
+  "Pharmacy": "ফার্মেসি",
+  "Pharmacy demo": "ফার্মেসির ডেমো",
+  "Sale {no} saved": "বিক্রি {no} সংরক্ষিত হয়েছে",
+  "Sathi celebrates the sale": "সাথী বিক্রির আনন্দ করছে",
+  "Sathi looks puzzled": "সাথী বিভ্রান্ত",
+  "Sathi says hello": "সাথী হাত নেড়ে স্বাগত জানাচ্ছে",
+  "Sathi searched every shelf but could not find this page.": "সাথী সব তাক খুঁজেছে, কিন্তু এই পেজটি পায়নি।",
+  "Shop / general": "দোকান / সাধারণ",
+  "Theme": "থিম",
+  "Two-step login": "দুই-ধাপের লগইন",
+  "Verify and login": "যাচাই করে লগইন",
+  "Light": "লাইট",
+  "Dark": "ডার্ক",
+  "System": "ডিভাইস অনুযায়ী",
+  "Back": "ফিরে যান"
 };
 
 /** Keys passed to t() from variables (enums, API values); the i18n test checks these too. */
@@ -667,5 +691,6 @@ export const dynamicKeys = [
   "CASH", "BKASH", "NAGAD", "CARD", "BANK", "DUE", "OWNER", "MANAGER", "STAFF",
   "Add at least one item", "Quantity must be greater than zero", "Price must not be negative",
   "Rent", "Salary", "Electricity", "Internet", "Transport", "Snacks / tea", "Maintenance", "Marketing", "Other",
-  "create", "update", "delete", "deactivate", "adjust_stock", "product", "category", "sale", "purchase", "customer", "supplier", "payment", "user"
+  "create", "update", "delete", "deactivate", "adjust_stock", "product", "category", "sale", "purchase", "customer", "supplier", "payment", "user",
+  "Light", "Dark", "System"
 ];

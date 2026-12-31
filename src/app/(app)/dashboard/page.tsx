@@ -8,7 +8,9 @@ import { useI18n } from "@/lib/i18n";
 import { pick, rowsOf } from "@/lib/pick";
 import type { Product, Sale } from "@/lib/types";
 import { AiSummaryCard } from "@/components/ai";
-import { Badge, BarChart, Button, Card, ErrorBox, PageHeader, Spinner, Stat, Table, Td } from "@/components/ui";
+import { Badge, BarChart, Button, Card, CountUp, ErrorBox, PageHeader, SkeletonStats, Spinner, Stat, Table, Td } from "@/components/ui";
+import { Mascot } from "@/components/Mascot";
+import { num } from "@/lib/format";
 
 export default function DashboardPage() {
   const { user, business, can } = useAuth();
@@ -41,47 +43,60 @@ export default function DashboardPage() {
       />
       <ErrorBox error={error} onRetry={reload} />
       {loading && !data ? (
-        <Spinner />
+        <div className="space-y-4">
+          <SkeletonStats count={8} />
+          <Spinner rows={4} />
+        </div>
       ) : (
         data && (
           <>
-            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <div className="stagger grid grid-cols-2 gap-3 lg:grid-cols-4">
               <Stat
                 label={t("Today's sales")}
-                value={money(pick(data, "today.sales", "today.total", "todaySales"))}
+                value={<CountUp value={num(pick(data, "today.sales", "today.total", "todaySales"))} format={money} />}
                 tone="emerald"
                 hint={pick(data, "todaySalesCount", "today.count") !== undefined ? t("{n} invoices", { n: d(Number(pick(data, "todaySalesCount", "today.count"))) }) : undefined}
               />
               {manager && pick(data, "today.profit", "todayProfit") !== undefined ? (
-                <Stat label={t("Today's profit")} value={money(pick(data, "today.profit", "todayProfit"))} tone="sky" />
+                <Stat label={t("Today's profit")} value={<CountUp value={num(pick(data, "today.profit", "todayProfit"))} format={money} />} tone="sky" />
               ) : (
-                <Stat label={t("This month's sales")} value={money(pick(data, "month.sales", "month.total", "monthSales"))} />
+                <Stat label={t("This month's sales")} value={<CountUp value={num(pick(data, "month.sales", "month.total", "monthSales"))} format={money} />} />
               )}
-              <Stat label={t("Receivable (customer due)")} value={money(pick(data, "customerDue", "receivable"))} tone="rose" />
+              <Stat label={t("Receivable (customer due)")} value={<CountUp value={num(pick(data, "customerDue", "receivable"))} format={money} />} tone="rose" />
               {manager ? (
-                <Stat label={t("Payable (supplier due)")} value={money(pick(data, "supplierDue", "payable"))} tone="amber" />
+                <Stat label={t("Payable (supplier due)")} value={<CountUp value={num(pick(data, "supplierDue", "payable"))} format={money} />} tone="amber" />
               ) : (
-                <Stat label={t("Low-stock items")} value={d(Number(pick(data, "lowStockCount", "counts.lowStock") ?? lowStock.length))} tone="amber" />
+                <Stat label={t("Low-stock items")} value={<CountUp value={Number(pick(data, "lowStockCount", "counts.lowStock") ?? lowStock.length)} format={(v) => d(Math.round(v))} />} tone="amber" />
               )}
               {manager && pick(data, "month.sales", "month.total", "monthSales") !== undefined && pick(data, "today.profit", "todayProfit") !== undefined && (
-                <Stat label={t("This month's sales")} value={money(pick(data, "month.sales", "month.total", "monthSales"))} />
+                <Stat label={t("This month's sales")} value={<CountUp value={num(pick(data, "month.sales", "month.total", "monthSales"))} format={money} />} />
               )}
-              {manager && pick(data, "month.profit", "monthProfit") !== undefined && <Stat label={t("This month's profit")} value={money(pick(data, "month.profit", "monthProfit"))} tone="sky" />}
+              {manager && pick(data, "month.profit", "monthProfit") !== undefined && <Stat label={t("This month's profit")} value={<CountUp value={num(pick(data, "month.profit", "monthProfit"))} format={money} />} tone="sky" />}
               {manager && pick(data, "stockValue", "stock.value", "totals.stockValue") !== undefined && (
-                <Stat label={t("Stock value (cost)")} value={money(pick(data, "stockValue", "stock.value", "totals.stockValue"))} />
+                <Stat label={t("Stock value (cost)")} value={<CountUp value={num(pick(data, "stockValue", "stock.value", "totals.stockValue"))} format={money} />} />
               )}
-              {manager && <Stat label={t("Low-stock items")} value={d(Number(pick(data, "lowStockCount", "counts.lowStock") ?? lowStock.length))} tone="amber" />}
+              {manager && <Stat label={t("Low-stock items")} value={<CountUp value={Number(pick(data, "lowStockCount", "counts.lowStock") ?? lowStock.length)} format={(v) => d(Math.round(v))} />} tone="amber" />}
             </div>
             {manager && <AiSummaryCard />}
             <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
               <Card title={t("Sales – last 7 days")}>
                 <BarChart data={series.map((p) => ({ label: d(date(p.date).slice(0, 6)), value: p.total }))} format={money} />
               </Card>
-              <Card title={t("Low stock")} actions={<Link href="/products" className="text-xs text-emerald-700 hover:underline">{t("View all")}</Link>}>
+              <Card
+                title={
+                  <span className="flex items-center gap-2">
+                    {lowStock.length > 0 && <Mascot mood="alert" size={36} label={t("Low stock alert")} className="text-slate-900" />}
+                    {t("Low stock")}
+                  </span>
+                }
+                actions={<Link href="/products" className="text-xs text-emerald-700 hover:underline">{t("View all")}</Link>}>
                 {lowStock.length === 0 ? (
-                  <p className="py-4 text-center text-sm text-slate-500">{t("All products are above their reorder level")}</p>
+                  <div className="flex flex-col items-center gap-1 py-4 text-center text-sm text-slate-500">
+                    <Mascot mood="happy" size={64} className="text-slate-900" />
+                    {t("All products are above their reorder level")}
+                  </div>
                 ) : (
-                  <ul className="divide-y divide-slate-100 text-sm">
+                  <ul className="stagger divide-y divide-slate-100 text-sm">
                     {lowStock.slice(0, 8).map((p) => (
                       <li key={p.id} className="flex items-center justify-between py-1.5">
                         <Link href={`/products/${p.id}`} className="truncate hover:text-emerald-700">

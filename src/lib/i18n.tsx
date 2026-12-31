@@ -3,6 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { bn } from "./bn";
 import { dateOnly, dateTime, money, qty, toBanglaDigits } from "./format";
+import { LANG_KEY } from "./theme";
 
 export type Lang = "en" | "bn";
 
@@ -28,7 +29,6 @@ interface I18nState {
 }
 
 const I18nContext = createContext<I18nState | null>(null);
-const LANG_KEY = "inv_lang";
 const DIGITS_KEY = "inv_bn_digits";
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {

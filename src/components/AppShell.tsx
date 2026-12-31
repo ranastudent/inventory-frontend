@@ -4,7 +4,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth";
-import { cn, Spinner } from "./ui";
+import { cn } from "./ui";
+import { Mascot, MascotMessage } from "./Mascot";
+import { ThemeToggle } from "./ThemeToggle";
 import { visibleNav } from "./nav";
 import { useI18n } from "@/lib/i18n";
 import { LangSwitch } from "./LangSwitch";
@@ -35,7 +37,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setOpen(false);
   }, [pathname]);
 
-  if (loading || !user) return <Spinner />;
+  if (loading || !user)
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <MascotMessage mood="think" title={t("Loading…")} />
+      </div>
+    );
 
   const items = visibleNav(user.role, undefined, { superadmin: !!adminStats });
 
@@ -43,14 +50,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen">
       <aside
         className={cn(
-          "no-print fixed inset-y-0 left-0 z-40 flex w-60 shrink-0 transform flex-col border-r border-slate-200 bg-white transition md:sticky md:top-0 md:h-screen md:translate-x-0",
+          "no-print fixed inset-y-0 left-0 z-40 flex w-64 shrink-0 transform flex-col border-r border-slate-200 bg-white transition-transform duration-300 md:sticky md:top-0 md:h-screen md:translate-x-0 md:bg-white/70 md:backdrop-blur-xl",
           open ? "translate-x-0" : "-translate-x-full"
         )}
       >
-        <div className="flex h-14 shrink-0 items-center gap-2 border-b border-slate-100 px-4">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 font-bold text-white">S</span>
+        <div className="flex h-16 shrink-0 items-center gap-2 border-b border-slate-100 px-4">
+          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-100 to-amber-100">
+            <Mascot mood="idle" size={34} label="StockSathi" />
+          </span>
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold">StockSathi</p>
+            <p className="text-gradient truncate text-base font-extrabold tracking-tight">StockSathi</p>
             <p className="truncate text-xs text-slate-500">{business?.name}</p>
           </div>
         </div>
@@ -64,12 +73,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm",
-                  active ? "bg-emerald-50 font-medium text-emerald-700" : "text-slate-600 hover:bg-slate-50"
+                  "group relative flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm transition-colors",
+                  active ? "bg-gradient-to-r from-emerald-50 to-teal-50/40 font-semibold text-emerald-800" : "text-slate-600 hover:bg-slate-100/70 hover:text-slate-900"
                 )}
               >
-                <span aria-hidden className="w-5 text-center">{item.icon}</span>
+                {active && <span aria-hidden className="absolute inset-y-1.5 left-0 w-1 rounded-full bg-brand" />}
+                <span aria-hidden className="w-5 text-center transition-transform group-hover:scale-110">{item.icon}</span>
                 <span className="flex-1">{t(item.label)}</span>
                 {item.href === "/alerts" && unread > 0 && <span aria-hidden className="rounded-full bg-rose-600 px-1.5 text-[10px] font-semibold text-white">{unread}</span>}
               </Link>
@@ -77,27 +88,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
         <div className="shrink-0 border-t border-slate-100 p-3">
-          <div className="flex items-center justify-between gap-2">
-            <p className="truncate text-xs text-slate-500">
-              {user.name} · {t(user.role)}
-            </p>
-            <LangSwitch />
-          </div>
+          <p className="truncate text-xs text-slate-500">
+            {user.name} · {t(user.role)}
+          </p>
           <button onClick={logout} className="mt-1 text-xs font-medium text-rose-600 hover:underline">
             {t("Logout")}
           </button>
         </div>
       </aside>
-      {open && <div className="fixed inset-0 z-30 bg-slate-900/30 md:hidden" onClick={() => setOpen(false)} />}
+      {open && <div className="animate-fade fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="no-print flex h-14 items-center gap-3 border-b border-slate-200 bg-white px-4 md:hidden">
-          <button onClick={() => setOpen(true)} className="rounded p-1.5 hover:bg-slate-100" aria-label={t("Open menu")}>
+        <header className="glass no-print sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-slate-200/70 px-3 sm:px-4 md:px-6">
+          <button onClick={() => setOpen(true)} className="press rounded-lg p-1.5 text-lg hover:bg-slate-100 md:hidden" aria-label={t("Open menu")}>
             ☰
           </button>
-          <span className="flex-1 font-semibold">StockSathi</span>
+          <span className="text-gradient flex-1 truncate font-extrabold md:hidden">StockSathi</span>
+          <span className="hidden flex-1 truncate text-sm text-slate-500 md:block">{business?.name}</span>
+          <ThemeToggle />
           <LangSwitch />
         </header>
-        <main className="flex-1 p-4 md:p-6">{children}</main>
+        <main className="flex-1 p-4 md:p-6">
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
+        </main>
         <AssistantPanel />
       </div>
     </div>

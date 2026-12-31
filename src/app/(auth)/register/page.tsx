@@ -12,6 +12,7 @@ export default function RegisterPage() {
   const router = useRouter();
   const t = useT();
   const [form, setForm] = useState({ businessName: "", name: "", email: "", phone: "", password: "" });
+  const [businessType, setBusinessType] = useState<"GENERAL" | "PHARMACY">("GENERAL");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
@@ -21,7 +22,7 @@ export default function RegisterPage() {
     setError("");
     setLoading(true);
     try {
-      await register({ ...form, phone: form.phone || undefined });
+      await register({ ...form, phone: form.phone || undefined, businessType });
       router.replace("/dashboard");
     } catch (err: any) {
       setError(err.message ?? t("Registration failed"));
@@ -34,6 +35,23 @@ export default function RegisterPage() {
     <form onSubmit={onSubmit} method="post" className="space-y-4">
       <h2 className="text-lg font-semibold">{t("Create your business account")}</h2>
       {error && <Alert>{error}</Alert>}
+      <div role="radiogroup" aria-label={t("Business type")} className="grid grid-cols-2 gap-2">
+        {(["GENERAL", "PHARMACY"] as const).map((bt) => (
+          <button
+            key={bt}
+            type="button"
+            role="radio"
+            aria-checked={businessType === bt}
+            onClick={() => setBusinessType(bt)}
+            className={
+              "press rounded-xl border px-3 py-2 text-sm " +
+              (businessType === bt ? "border-emerald-500 bg-emerald-50 font-semibold text-emerald-800" : "border-slate-300 text-slate-600 hover:bg-slate-50")
+            }
+          >
+            {bt === "GENERAL" ? `🏪 ${t("Shop / general")}` : `💊 ${t("Pharmacy")}`}
+          </button>
+        ))}
+      </div>
       <Input label={t("Business name")} name="businessName" required minLength={2} value={form.businessName} onChange={set("businessName")} />
       <Input label={t("Your name")} name="name" required minLength={2} value={form.name} onChange={set("name")} />
       <Input label={t("Email")} name="email" type="email" required value={form.email} onChange={set("email")} autoComplete="email" />

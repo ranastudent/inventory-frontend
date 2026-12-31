@@ -13,9 +13,12 @@ import { CameraScanner } from "@/components/CameraScanner";
 import { VoiceSaleButton } from "@/components/VoiceSale";
 import { Invoice, printReceipt, usePrintPaper } from "@/components/Invoice";
 import { Alert, Button, cn, Modal } from "@/components/ui";
+import { Confetti, Mascot } from "@/components/Mascot";
+import { useToast } from "@/components/Toast";
 
 export default function PosPage() {
   const { t, money } = useI18n();
+  const { toast } = useToast();
   const [lines, setLines] = useState<DraftLine[]>([]);
   const [customer, setCustomer] = useState<Party | null>(null);
   const [method, setMethod] = useState<PaymentMethod>("CASH");
@@ -73,6 +76,7 @@ export default function PosPage() {
         }
       });
       setReceipt(sale);
+      toast(t("Sale {no} saved", { no: sale.invoiceNo ?? "" }));
       setLines([]);
       setCustomer(null);
       setTendered("");
@@ -253,6 +257,11 @@ export default function PosPage() {
       <Modal open={!!receipt} onClose={() => setReceipt(null)} title={t("Sale complete")}>
         {receipt && (
           <div>
+            <div className="no-print relative mb-3 flex items-center justify-center gap-3 rounded-xl bg-gradient-to-r from-emerald-50 to-amber-50 py-2">
+              <Confetti />
+              <Mascot mood="celebrate" size={72} label={t("Sathi celebrates the sale")} className="text-slate-900" />
+              <p className="text-lg font-bold text-emerald-800">{t("Sale complete")} 🎉</p>
+            </div>
             <div className="receipt-print">
               <Invoice doc={receipt} kind="sale" size="thermal" />
             </div>
