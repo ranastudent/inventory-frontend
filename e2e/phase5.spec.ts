@@ -1,20 +1,22 @@
 import { expect, test } from "@playwright/test";
 
-test("phase 5: installable PWA with service worker, offline page and asset links", async ({ page, context, request }) => {
-  const res = await request.get("/manifest.webmanifest");
-  expect(res.ok()).toBeTruthy();
-  const m = await res.json();
-  expect(m.name).toBe("StockSathi");
-  expect(m.theme_color).toBe("#059669");
-  expect(m.icons.filter((i: { purpose?: string }) => i.purpose === "maskable").length).toBeGreaterThanOrEqual(2);
-  for (const icon of m.icons) expect((await request.get(icon.src)).ok()).toBeTruthy();
-
-  const links = await request.get("/.well-known/assetlinks.json");
-  expect(links.ok()).toBeTruthy();
-  expect((await links.json())[0].target.package_name).toBe("com.stocksathi.app");
-
+test("phase 5: installable PWA with service worker, offline page and asset links", async ({ page, context }) => {
   await page.goto("/login");
   await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
+
+  // Fetch from the page (works behind proxies, same as a real browser)
+  const info = await page.evaluate(async () => {
+    const m = await (await fetch("/manifest.webmanifest")).json();
+    const iconsOk = (await Promise.all(m.icons.map((i: { src: string }) => fetch(i.src).then((r) => r.ok)))).every(Boolean);
+    const links = await (await fetch("/.well-known/assetlinks.json")).json();
+    return { m, iconsOk, pkg: links[0].target.package_name };
+  });
+  expect(info.m.name).toBe("StockSathi");
+  expect(info.m.theme_color).toBe("#059669");
+  expect(info.m.icons.filter((i: { purpose?: string }) => i.purpose === "maskable").length).toBeGreaterThanOrEqual(2);
+  expect(info.iconsOk).toBe(true);
+  expect(info.pkg).toBe("com.stocksathi.app");
+
   const scope = await page.evaluate(async () => (await navigator.serviceWorker.ready).scope);
   expect(scope).toMatch(/\/$/);
 
