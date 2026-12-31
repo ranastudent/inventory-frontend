@@ -8,6 +8,20 @@ adb wait-for-device
 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
 adb shell input keyevent 82 || true
 adb logcat -c || true
+# A fresh emulator's Chrome shows its first-run screens; real phones have done that already.
+adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
+adb shell am set-debug-app --persistent com.android.chrome || true
+adb shell am force-stop com.android.chrome || true
+
+# Taps the centre of the first UI element whose text matches $1 (regex) in $OUT/ui.xml
+tap_text() {
+  local b
+  b=$(grep -oE "text=\"($1)\"[^>]*bounds=\"\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]\"" "$OUT/ui.xml" 2>/dev/null | head -1 | grep -oE "\[[0-9]+,[0-9]+\]\[[0-9]+,[0-9]+\]") || return 1
+  [ -n "$b" ] || return 1
+  read -r x1 y1 x2 y2 <<<"$(echo "$b" | tr -c '0-9' ' ')"
+  echo "Tapping '$1' at $(( (x1 + x2) / 2 )),$(( (y1 + y2) / 2 ))"
+  adb shell input tap $(( (x1 + x2) / 2 )) $(( (y1 + y2) / 2 ))
+}
 echo "Installing $APK"
 adb install -r "$APK" | tee "$OUT/install.txt"
 grep -q Success "$OUT/install.txt" || { echo "::error::APK install failed"; exit 1; }
@@ -19,6 +33,8 @@ for i in $(seq 1 30); do
   front=$(adb shell dumpsys activity activities | grep -E "mResumedActivity|topResumedActivity" | head -1)
   echo "[$i] $front"
   if grep -qiE "StockSathi|Login|Email|লগইন|ইমেইল" "$OUT/ui.xml" 2>/dev/null; then ok=1; break; fi
+  # Chrome first-run / sign-in / notification prompts, if the flags above did not apply
+  tap_text "Use without an account|Accept &amp; continue|Accept & continue|No thanks|No, thanks|Got it|Continue|Allow" && continue
 done
 adb exec-out screencap -p > "$OUT/screenshot.png"
 adb logcat -d > "$OUT/logcat.txt" || true
