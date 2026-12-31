@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import { addOrBump, computeTotals, lineTotal, round3, type DraftLine } from "@/lib/calc";
 import { errorMessage } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
@@ -43,12 +43,10 @@ export default function PosPage() {
 
   const onScan = async (code: string) => {
     try {
-      const r = await api<Paged<Product>>("/api/products", { query: { q: code, pageSize: 5 } });
-      const p = r.items.find((x) => x.barcode === code || x.sku === code) ?? (r.items.length === 1 ? r.items[0] : null);
-      if (p) add(p);
-      else setErr(t("No product with barcode {code}", { code }));
+      add(await api<Product>("/api/products/lookup", { query: { barcode: code } }));
     } catch (e) {
-      setErr(errorMessage(e));
+      if (e instanceof ApiError && e.status === 404) setErr(t("No product with barcode {code}", { code }));
+      else setErr(errorMessage(e));
     }
   };
 

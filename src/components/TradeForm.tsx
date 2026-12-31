@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { computeTotals, lineTotal, validateLines, addOrBump, type DraftLine } from "@/lib/calc";
 import { errorMessage } from "@/lib/hooks";
@@ -42,6 +42,16 @@ export function TradeForm<T extends { id: string }>({
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
   const pickerRef = useRef<PickerHandle>(null);
+
+  // Default VAT % from business settings (Phase 2)
+  useEffect(() => {
+    if (!sale) return;
+    api<{ vatPercent?: string | number | null }>("/api/settings")
+      .then((s) => {
+        if (s?.vatPercent && num(s.vatPercent) > 0) setVat((v) => (v === "" ? String(num(s.vatPercent)) : v));
+      })
+      .catch(() => {});
+  }, []);
 
   const effectivePaid = method === "DUE" ? "0" : paidTouched ? paid : null;
   const totals = computeTotals(lines, { discount, vat: sale ? vat : 0, vatPercent, paid: effectivePaid });

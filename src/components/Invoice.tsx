@@ -54,7 +54,6 @@ export function Invoice({ doc, kind, size }: { doc: Sale | Purchase; kind: "sale
           <h2 className={cn("font-bold", thermal ? "text-base" : "text-xl")}>{business?.name}</h2>
           {business?.address && <p className="text-slate-600">{business.address}</p>}
           {business?.phone && <p className="text-slate-600">{business.phone}</p>}
-          {(business as { binNumber?: string | null } | null)?.binNumber && <p className="text-slate-600">BIN: {(business as { binNumber?: string }).binNumber}</p>}
         </div>
         <div className={thermal ? "mt-2" : "text-right"}>
           <p className="font-semibold uppercase">{kind === "sale" ? t("Invoice") : t("Purchase")}</p>

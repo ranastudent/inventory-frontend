@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
-import { isAiNotConfigured } from "@/lib/ai";
+import { isAiLimit, isAiNotConfigured } from "@/lib/ai";
 import { errorMessage } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { pick } from "@/lib/pick";
@@ -24,7 +24,7 @@ interface Msg {
 
 /** Floating assistant: ask business questions in Bangla or English. */
 export function AssistantPanel() {
-  const { t, lang } = useI18n();
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
@@ -33,7 +33,7 @@ export function AssistantPanel() {
   const [err, setErr] = useState("");
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth" }), [msgs, busy]);
+  useEffect(() => endRef.current?.scrollIntoView?.({ behavior: "smooth" }), [msgs, busy]);
 
   async function send(text: string) {
     const q = text.trim();
@@ -44,10 +44,11 @@ export function AssistantPanel() {
     setInput("");
     setBusy(true);
     try {
-      const r = await api<any>("/api/ai/chat", { body: { message: q, history: msgs.slice(-10), lang } });
+      const r = await api<any>("/api/ai/chat", { body: { message: q, history: msgs.slice(-20) } });
       setMsgs([...next, { role: "assistant", content: String(pick(r, "reply", "answer", "message", "content") ?? "") }]);
     } catch (e) {
       if (isAiNotConfigured(e)) setNotConfigured(true);
+      else if (isAiLimit(e)) setErr(t("Today's AI limit is used up. Try again tomorrow."));
       else setErr(errorMessage(e));
     } finally {
       setBusy(false);
@@ -125,9 +126,11 @@ export function AiSummaryCard() {
     setState({ loading: true });
     try {
       const r = await api<any>("/api/ai/daily-summary", { query: { lang, refresh: refresh || undefined } });
+      if (!pick(r, "summary")) throw new Error(t("No summary available"));
       setState({ loading: false, text: String(pick(r, "summary", "text", "content") ?? ""), at: pick<string>(r, "generatedAt", "createdAt") });
     } catch (e) {
       if (isAiNotConfigured(e)) setState({ loading: false, notConfigured: true });
+      else if (isAiLimit(e)) setState({ loading: false, error: t("Today's AI limit is used up. Try again tomorrow.") });
       else setState({ loading: false, error: errorMessage(e) });
     }
   };

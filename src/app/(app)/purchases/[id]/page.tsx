@@ -5,7 +5,8 @@ import { useParams } from "next/navigation";
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { ReturnForm } from "@/components/ReturnForm";
-import { useApi } from "@/lib/hooks";
+import { errorMessage, useApi } from "@/lib/hooks";
+import { downloadApi } from "@/lib/api";
 import { useI18n } from "@/lib/i18n";
 import type { Purchase } from "@/lib/types";
 import { Invoice, PrintBar, usePrintPaper, useStoredPaper } from "@/components/Invoice";
@@ -28,6 +29,9 @@ export default function PurchaseDetailPage() {
         setSize={setSize}
         extra={
           <>
+            <Button variant="secondary" onClick={() => downloadApi(`/api/export/purchases/${id}`, { format: "pdf" }, `${data.invoiceNo}.pdf`).catch((e) => alert(errorMessage(e)))}>
+              ⬇ PDF
+            </Button>
             <Button variant="secondary" onClick={() => setReturning(true)} disabled={!can("OWNER", "MANAGER")}>
               ↩ {t("Return items")}
             </Button>

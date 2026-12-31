@@ -14,20 +14,21 @@ export function ReturnForm({ kind, doc, onDone, onCancel }: { kind: "sale" | "pu
   const { t, money, qty } = useI18n();
   const items = doc.items ?? [];
   const [q, setQ] = useState<Record<string, string>>({});
-  const [method, setMethod] = useState<PaymentMethod>(Number(doc.due) > 0 ? "DUE" : "CASH");
+  const [method, setMethod] = useState<PaymentMethod>("CASH");
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [saving, setSaving] = useState(false);
 
   const keyOf = (i: number) => items[i].id ?? `${items[i].productId}-${i}`;
   const price = (i: number) => num(kind === "sale" ? items[i].unitPrice : items[i].unitCost);
+  // Approximate: the server also applies the invoice's share of discount/VAT
   const total = round2(items.reduce((s, _it, i) => s + num(q[keyOf(i)]) * price(i), 0));
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setErr("");
     const lines = items
-      .map((it, i) => ({ saleItemId: it.id, productId: it.productId, quantity: q[keyOf(i)] }))
+      .map((it, i) => ({ itemId: it.id, productId: it.productId, quantity: q[keyOf(i)] }))
       .filter((l) => num(l.quantity) > 0);
     if (!lines.length) return setErr(t("Enter a quantity to return"));
     for (const [i, it] of items.entries()) {
@@ -35,9 +36,9 @@ export function ReturnForm({ kind, doc, onDone, onCancel }: { kind: "sale" | "pu
     }
     setSaving(true);
     try {
-      await api(`/api/${kind === "sale" ? "sales" : "purchases"}/${doc.id}/return`, {
-        body: { items: lines.map(({ productId, quantity }) => ({ productId, quantity })), refundMethod: method, note: note || null }
-      });
+      const items = lines.map((l) => (l.itemId ? { [kind === "sale" ? "saleItemId" : "purchaseItemId"]: l.itemId, quantity: l.quantity } : { productId: l.productId, quantity: l.quantity }));
+      if (kind === "sale") await api("/api/sale-returns", { body: { saleId: doc.id, items, refundMethod: method, note: note || null } });
+      else await api("/api/purchase-returns", { body: { purchaseId: doc.id, items, note: note || null } });
       onDone();
     } catch (e2) {
       setErr(errorMessage(e2));
@@ -66,7 +67,6 @@ export function ReturnForm({ kind, doc, onDone, onCancel }: { kind: "sale" | "pu
                 <input
                   type="number"
                   min="0"
-                  max={num(it.quantity)}
                   step="any"
                   value={q[keyOf(i)] ?? ""}
                   onChange={(e) => setQ({ ...q, [keyOf(i)]: e.target.value })}
@@ -81,13 +81,18 @@ export function ReturnForm({ kind, doc, onDone, onCancel }: { kind: "sale" | "pu
       <p className="text-right text-sm">
         {t("Return value")}: <b>{money(total)}</b>
       </p>
-      <Select label={kind === "sale" ? t("Refund method") : t("Refund received as")} name="refundMethod" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
-        {PAYMENT_METHODS.map((m) => (
-          <option key={m} value={m}>
-            {m === "DUE" ? t("Adjust against due") : t(m)}
-          </option>
-        ))}
-      </Select>
+      <p className="text-xs text-slate-500">
+        {kind === "sale" ? t("The return first reduces the customer's due; any remainder is refunded.") : t("The return first reduces what you owe the supplier; any remainder is received back.")}
+      </p>
+      {kind === "sale" && (
+        <Select label={t("Refund method")} name="refundMethod" value={method} onChange={(e) => setMethod(e.target.value as PaymentMethod)}>
+          {PAYMENT_METHODS.filter((m) => m !== "DUE").map((m) => (
+            <option key={m} value={m}>
+              {t(m)}
+            </option>
+          ))}
+        </Select>
+      )}
       <Input label={t("Reason / note")} name="note" value={note} onChange={(e) => setNote(e.target.value)} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="secondary" onClick={onCancel}>

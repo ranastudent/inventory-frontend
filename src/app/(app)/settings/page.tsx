@@ -8,6 +8,8 @@ import { useI18n, type Lang } from "@/lib/i18n";
 import { useStoredPaper } from "@/components/Invoice";
 import { Alert, Button, Card, Input, PageHeader, Select, Textarea } from "@/components/ui";
 import { SmsSettingsCard } from "@/components/SmsSettings";
+import { AiNotConfigured } from "@/components/ai";
+import { isAiNotConfigured } from "@/lib/ai";
 
 interface BusinessSettings {
   name: string;
@@ -16,7 +18,8 @@ interface BusinessSettings {
   currency?: string;
   vatPercent?: string | number | null;
   invoiceFooter?: string | null;
-  binNumber?: string | null;
+  language?: "bn" | "en";
+  aiDailyLimit?: number;
 }
 
 export default function SettingsPage() {
@@ -32,7 +35,7 @@ export default function SettingsPage() {
   useEffect(() => {
     if (!data) return;
     const b = "business" in data ? data.business : data;
-    setF({ ...b, phone: b.phone ?? "", address: b.address ?? "", invoiceFooter: b.invoiceFooter ?? "", binNumber: b.binNumber ?? "", vatPercent: b.vatPercent ?? "" });
+    setF({ ...b, phone: b.phone ?? "", address: b.address ?? "", invoiceFooter: b.invoiceFooter ?? "", vatPercent: b.vatPercent ?? "" });
   }, [data]);
 
   const set = (k: keyof BusinessSettings) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setF({ ...f, [k]: e.target.value });
@@ -50,7 +53,7 @@ export default function SettingsPage() {
           address: f.address || null,
           vatPercent: f.vatPercent === "" ? null : f.vatPercent,
           invoiceFooter: f.invoiceFooter || null,
-          binNumber: f.binNumber || null
+          language: f.language ?? "bn"
         }
       });
       await refresh();
@@ -88,7 +91,10 @@ export default function SettingsPage() {
             <Input label={t("Business name")} name="name" required value={f.name} onChange={set("name")} />
             <div className="grid gap-3 sm:grid-cols-2">
               <Input label={t("Phone")} name="phone" value={f.phone ?? ""} onChange={set("phone")} />
-              <Input label={t("BIN / VAT registration no.")} name="binNumber" value={f.binNumber ?? ""} onChange={set("binNumber")} />
+              <Select label={t("Language for AI summaries and SMS")} name="language" value={f.language ?? "bn"} onChange={(e) => setF({ ...f, language: e.target.value as "bn" | "en" })}>
+                <option value="bn">বাংলা</option>
+                <option value="en">English</option>
+              </Select>
               <Input label={t("Default VAT (%)")} name="vatPercent" type="number" step="0.01" min="0" value={String(f.vatPercent ?? "")} onChange={set("vatPercent")} />
               <Input label={t("Currency")} name="currency" value={f.currency ?? "BDT"} disabled />
             </div>
@@ -102,7 +108,28 @@ export default function SettingsPage() {
           </form>
         </Card>
       )}
+      {owner && <AiStatusCard />}
       {owner && <SmsSettingsCard />}
     </div>
+  );
+}
+
+function AiStatusCard() {
+  const { t, d } = useI18n();
+  const { data, error } = useApi<{ available: boolean; limit: number; usedToday: number }>("/api/ai/status");
+  return (
+    <Card title={`✨ ${t("AI features")}`}>
+      {error ? (
+        isAiNotConfigured(error) ? (
+          <AiNotConfigured />
+        ) : (
+          <p className="text-sm text-slate-500">{error.message}</p>
+        )
+      ) : data ? (
+        <p className="text-sm text-slate-700">
+          {t("AI is available. Used today: {used} of {limit} requests.", { used: d(data.usedToday), limit: d(data.limit) })}
+        </p>
+      ) : null}
+    </Card>
   );
 }

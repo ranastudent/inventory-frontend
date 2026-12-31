@@ -13,7 +13,12 @@ import { Alert, Button, Card, ErrorBox, Input, Modal, PageHeader, Pagination, Se
 
 const SUGGESTED = ["Rent", "Salary", "Electricity", "Internet", "Transport", "Snacks / tea", "Maintenance", "Marketing", "Other"];
 
-function ExpenseForm({ onDone, onCancel }: { onDone: () => void; onCancel: () => void }) {
+interface ExpenseCategory {
+  id: string;
+  name: string;
+}
+
+function ExpenseForm({ categories, onDone, onCancel }: { categories: ExpenseCategory[]; onDone: () => void; onCancel: () => void }) {
   const { t } = useI18n();
   const [f, setF] = useState({ category: "", amount: "", method: "CASH" as PaymentMethod, date: todayBd(), note: "" });
   const [err, setErr] = useState("");
@@ -24,7 +29,14 @@ function ExpenseForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
     setErr("");
     setSaving(true);
     try {
-      await api("/api/expenses", { body: { ...f, note: f.note || null } });
+      // Category is typed freely: reuse an existing one by name, otherwise create it
+      const name = f.category.trim();
+      let categoryId: string | null = null;
+      if (name) {
+        const found = categories.find((c) => c.name.toLowerCase() === name.toLowerCase());
+        categoryId = found ? found.id : (await api<ExpenseCategory>("/api/expense-categories", { body: { name } })).id;
+      }
+      await api("/api/expenses", { body: { amount: f.amount, categoryId, method: f.method, date: f.date, note: f.note || null } });
       onDone();
     } catch (e2) {
       setErr(errorMessage(e2));
@@ -35,10 +47,10 @@ function ExpenseForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
   return (
     <form onSubmit={submit} className="space-y-3">
       {err && <Alert>{err}</Alert>}
-      <Input label={t("Expense category")} name="category" required list="expense-cats" value={f.category} onChange={set("category")} autoFocus />
+      <Input label={t("Expense category")} name="category" list="expense-cats" value={f.category} onChange={set("category")} autoFocus />
       <datalist id="expense-cats">
-        {SUGGESTED.map((c) => (
-          <option key={c} value={t(c)} />
+        {[...categories.map((c) => c.name), ...SUGGESTED.map((c) => t(c)).filter((n) => !categories.some((c) => c.name === n))].map((n) => (
+          <option key={n} value={n} />
         ))}
       </datalist>
       <div className="grid grid-cols-2 gap-3">
@@ -73,6 +85,7 @@ export default function ExpensesPage() {
   const [page, setPage] = useState(1);
   const { data, error, loading, reload } = useApi<any>("/api/expenses", { from, to, page, pageSize: 20 });
   const rows = rowsOf<any>(data);
+  const { data: cats, reload: reloadCats } = useApi<ExpenseCategory[]>("/api/expense-categories");
   const [adding, setAdding] = useState(false);
   const [err, setErr] = useState("");
 
@@ -98,15 +111,11 @@ export default function ExpensesPage() {
         </label>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label={t("Total expenses")} value={money(pick(data, "sum", "totalAmount", "summary.total") ?? rows.reduce((s, r) => s + Number(r.amount), 0))} tone="rose" />
+        <Stat label={t("Total expenses")} value={money(pick(data, "sum") ?? rows.reduce((s, r) => s + Number(r.amount), 0))} tone="rose" />
       </div>
       <Card
         actions={
-          <ExportButtons
-            filename={`expenses-${from}-${to}`}
-            title={t("Expenses")}
-            build={() => ({ head: [t("Date"), t("Category"), t("Method"), t("Amount"), t("Note")], rows: rows.map((r) => [date(r.date), r.category, t(r.method ?? ""), String(r.amount), r.note ?? ""]) })}
-          />
+          <ExportButtons filename={`expenses-${from}-${to}`} title={t("Expenses")} server={{ name: "expenses", query: { from, to } }} />
         }
       >
         {err && <Alert>{err}</Alert>}
@@ -119,7 +128,7 @@ export default function ExpensesPage() {
               {rows.map((r) => (
                 <tr key={r.id}>
                   <Td>{date(r.date)}</Td>
-                  <Td>{r.category}</Td>
+                  <Td>{r.category?.name ?? <span className="text-slate-400">{t("Uncategorized")}</span>}</Td>
                   <Td>{r.method ? t(r.method) : ""}</Td>
                   <Td className="tabular-nums">{money(r.amount)}</Td>
                   <Td className="text-slate-600">{r.note ?? ""}</Td>
@@ -140,10 +149,12 @@ export default function ExpensesPage() {
       <Modal open={adding} onClose={() => setAdding(false)} title={t("Add expense")}>
         {adding && (
           <ExpenseForm
+            categories={cats ?? []}
             onCancel={() => setAdding(false)}
             onDone={() => {
               setAdding(false);
               reload();
+              reloadCats();
             }}
           />
         )}

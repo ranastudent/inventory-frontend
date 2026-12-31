@@ -21,6 +21,7 @@ function PartyForm({ kind, party, onSaved, onCancel }: { kind: PartyKind; party?
     email: party?.email ?? "",
     address: party?.address ?? "",
     creditLimit: party?.creditLimit != null ? String(party.creditLimit) : "",
+    leadTimeDays: (party as { leadTimeDays?: number } | null | undefined)?.leadTimeDays != null ? String((party as { leadTimeDays?: number }).leadTimeDays) : "",
     openingBalance: ""
   });
   const [err, setErr] = useState("");
@@ -32,7 +33,10 @@ function PartyForm({ kind, party, onSaved, onCancel }: { kind: PartyKind; party?
     setErr("");
     setSaving(true);
     const body: Record<string, unknown> = { name: f.name, phone: f.phone || null, address: f.address || null };
-    if (kind === "suppliers") body.email = f.email || null;
+    if (kind === "suppliers") {
+      body.email = f.email || null;
+      if (f.leadTimeDays !== "") body.leadTimeDays = Number(f.leadTimeDays);
+    }
     if (kind === "customers" && can("OWNER", "MANAGER")) body.creditLimit = f.creditLimit === "" ? null : f.creditLimit;
     if (!party && f.openingBalance) body.openingBalance = f.openingBalance;
     try {
@@ -53,6 +57,9 @@ function PartyForm({ kind, party, onSaved, onCancel }: { kind: PartyKind; party?
       <div className="grid grid-cols-2 gap-3">
         <Input label={t("Phone")} name="phone" value={f.phone} onChange={set("phone")} inputMode="tel" />
         {kind === "suppliers" && <Input label={t("Email")} name="email" type="email" value={f.email} onChange={set("email")} />}
+        {kind === "suppliers" && (
+          <Input label={t("Delivery lead time (days)")} name="leadTimeDays" type="number" min="0" step="1" value={f.leadTimeDays} onChange={set("leadTimeDays")} hint={t("Used for reorder suggestions")} />
+        )}
         {kind === "customers" && can("OWNER", "MANAGER") && (
           <Input label={t("Credit limit")} name="creditLimit" type="number" step="0.01" min="0" value={f.creditLimit} onChange={set("creditLimit")} hint={t("Empty = no limit")} />
         )}

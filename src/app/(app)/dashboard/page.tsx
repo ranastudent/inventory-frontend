@@ -72,7 +72,7 @@ export default function DashboardPage() {
               )}
               {manager && <Stat label={t("Low-stock items")} value={d(Number(pick(data, "lowStockCount", "counts.lowStock") ?? lowStock.length))} tone="amber" />}
             </div>
-            <AiSummaryCard />
+            {manager && <AiSummaryCard />}
             <div className="grid gap-4 lg:grid-cols-[2fr_1fr]">
               <Card title={t("Sales – last 7 days")}>
                 <BarChart data={series.map((p) => ({ label: d(date(p.date).slice(0, 6)), value: p.total }))} format={money} />
