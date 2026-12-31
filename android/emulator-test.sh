@@ -8,6 +8,7 @@ mkdir -p "$OUT"
 adb wait-for-device
 adb shell 'while [ "$(getprop sys.boot_completed)" != "1" ]; do sleep 2; done'
 adb shell input keyevent 82 || true
+sleep 20  # let System UI finish starting before the app is launched
 adb logcat -c || true
 # A fresh emulator's Chrome shows its first-run screens; real phones have done that already.
 adb shell 'echo "_ --disable-fre --no-default-browser-check --no-first-run" > /data/local/tmp/chrome-command-line'
@@ -48,6 +49,11 @@ run_check() {
       cp "$OUT/ui.xml" "$OUT/ui-$name.xml"
       echo "[$name] login page visible (top=$top, launches=$launches)"
       return 0
+    fi
+    # The emulator itself sometimes shows "System UI isn't responding": keep waiting
+    if grep -q "isn&apos;t responding\|isn't responding" "$OUT/ui.xml" 2>/dev/null; then
+      tap_text "Wait" || adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null
+      continue
     fi
     tap_text "Use without an account|Accept &amp; continue|Accept & continue|No thanks|No, thanks|Got it|Continue" && continue
     # Sent back to the home screen: note it and launch again (at most twice)
