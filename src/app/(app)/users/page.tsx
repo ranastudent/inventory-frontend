@@ -23,9 +23,10 @@ function UserForm({ user, onDone, onCancel }: { user?: AppUser | null; onDone: (
     setSaving(true);
     try {
       if (user) {
-        const body: Record<string, unknown> = { name: f.name, role: f.role };
+        const body: Record<string, unknown> = { name: f.name };
+        if (user.role !== "OWNER") body.role = f.role;
         if (f.password) body.password = f.password;
-        await api(`/api/users/${user.id}`, { method: "PUT", body });
+        await api(`/api/users/${user.id}`, { method: "PATCH", body });
       } else {
         await api("/api/users", { body: f });
       }
@@ -42,10 +43,9 @@ function UserForm({ user, onDone, onCancel }: { user?: AppUser | null; onDone: (
       {err && <Alert>{err}</Alert>}
       <Input label={t("Name")} name="name" required value={f.name} onChange={set("name")} />
       <Input label={t("Email")} name="email" type="email" required disabled={!!user} value={f.email} onChange={set("email")} />
-      <Select label={t("Role")} name="role" value={f.role} onChange={set("role")}>
+      <Select label={t("Role")} name="role" value={f.role} onChange={set("role")} disabled={user?.role === "OWNER"}>
         <option value="MANAGER">{t("MANAGER")}</option>
         <option value="STAFF">{t("STAFF")}</option>
-        <option value="OWNER">{t("OWNER")}</option>
       </Select>
       <Input
         label={user ? t("New password (optional)") : t("Password")}
@@ -82,7 +82,7 @@ export default function UsersPage() {
   async function toggle(u: AppUser) {
     setErr("");
     try {
-      await api(`/api/users/${u.id}`, { method: "PUT", body: { active: !(u.active ?? true) } });
+      await api(`/api/users/${u.id}`, { method: "PATCH", body: { active: !(u.active ?? true) } });
       reload();
     } catch (e) {
       setErr(errorMessage(e));

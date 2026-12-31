@@ -50,16 +50,16 @@ export default function DashboardPage() {
                 label={t("Today's sales")}
                 value={money(pick(data, "today.sales", "today.total", "todaySales"))}
                 tone="emerald"
-                hint={pick(data, "today.count", "todayCount", "today.invoices") !== undefined ? t("{n} invoices", { n: d(Number(pick(data, "today.count", "todayCount", "today.invoices"))) }) : undefined}
+                hint={pick(data, "todaySalesCount", "today.count") !== undefined ? t("{n} invoices", { n: d(Number(pick(data, "todaySalesCount", "today.count"))) }) : undefined}
               />
               {manager && pick(data, "today.profit", "todayProfit") !== undefined ? (
                 <Stat label={t("Today's profit")} value={money(pick(data, "today.profit", "todayProfit"))} tone="sky" />
               ) : (
                 <Stat label={t("This month's sales")} value={money(pick(data, "month.sales", "month.total", "monthSales"))} />
               )}
-              <Stat label={t("Receivable (customer due)")} value={money(pick(data, "receivable", "customerDue", "totals.receivable", "dues.receivable"))} tone="rose" />
+              <Stat label={t("Receivable (customer due)")} value={money(pick(data, "customerDue", "receivable"))} tone="rose" />
               {manager ? (
-                <Stat label={t("Payable (supplier due)")} value={money(pick(data, "payable", "supplierDue", "totals.payable", "dues.payable"))} tone="amber" />
+                <Stat label={t("Payable (supplier due)")} value={money(pick(data, "supplierDue", "payable"))} tone="amber" />
               ) : (
                 <Stat label={t("Low-stock items")} value={d(Number(pick(data, "lowStockCount", "counts.lowStock") ?? lowStock.length))} tone="amber" />
               )}
