@@ -21,7 +21,7 @@ on:
         required: false
         default: "https://stocksathi-web.onrender.com"
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]*"] # app versions like v1.0.3 only, not other tags such as video-v1
 
 permissions:
   contents: write
