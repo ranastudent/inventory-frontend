@@ -51,3 +51,4 @@ android/package-lock.json
 android/twa-build/
 *.jks
 *.keystore
+/video-build/

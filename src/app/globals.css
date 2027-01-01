@@ -323,3 +323,13 @@ body {
 }
 
 @keyframes grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ---------- landing page ---------- */
+.landing-wait { display: none; }
+html[data-authed] .landing { display: none; }
+html[data-authed] .landing-wait { display: flex; }
+.float-slow { animation: bob 5s ease-in-out infinite; }
+.float-slow-2 { animation: bob 6s ease-in-out .8s infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .float-slow, .float-slow-2 { animation: none; }
+}

@@ -13,6 +13,7 @@ import { AiNotConfigured } from "@/components/ai";
 import { Alert, Button, Card, ErrorBox, PageHeader, Spinner, Table, Td } from "@/components/ui";
 import { useAction } from "@/components/kit";
 import { useToast } from "@/components/Toast";
+import { AiText } from "@/components/AiText";
 
 export default function ReorderPage() {
   const { t, qty, money, lang, d } = useI18n();
@@ -105,7 +106,10 @@ export default function ReorderPage() {
       {aiOff && <AiNotConfigured />}
       {explanation && (
         <Alert tone="sky">
-          <span className="whitespace-pre-wrap">✨ {explanation}</span>
+          <div className="flex gap-1.5">
+            <span aria-hidden>✨</span>
+            <AiText text={explanation} className="space-y-0.5" />
+          </div>
         </Alert>
       )}
       <ErrorBox error={error} onRetry={load} />

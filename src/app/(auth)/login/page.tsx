@@ -111,6 +111,11 @@ export default function LoginPage() {
           </Button>
         </div>
       </div>
+      <p className="text-center text-sm">
+        <Link href="/#guide" className="font-medium text-emerald-700 hover:underline">
+          ▶ {t("How to use – watch the video")}
+        </Link>
+      </p>
     </div>
   );
 }
