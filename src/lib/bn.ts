@@ -759,6 +759,11 @@ export const bn: Record<string, string> = {
   "Create key": "কী তৈরি করুন",
   "Create plan": "প্ল্যান তৈরি করুন",
   "Create your own free account": "নিজের ফ্রি অ্যাকাউন্ট খুলুন",
+  // Help desk (support agent widget)
+  Help: "সাহায্য",
+  "Opening help…": "সাহায্য খোলা হচ্ছে…",
+  "Help: ask how to use StockSathi": "সাহায্য: StockSathi কীভাবে চালাবেন জিজ্ঞেস করুন",
+  "Help could not be opened. Check your internet and try again.": "সাহায্য খোলা যায়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।",
   "Cumulative": "ক্রমযোজিত",
   "Current VAT rate": "বর্তমান ভ্যাট হার",
   "Current password": "বর্তমান পাসওয়ার্ড",

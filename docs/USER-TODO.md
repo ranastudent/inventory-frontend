@@ -58,3 +58,32 @@ unless you use Play App Signing).
 The repository is private, so you must be logged in to GitHub to download release assets:
 GitHub → `ranastudent/inventory-frontend` → Releases → `StockSathi-<version>.apk`.
 On the phone allow "Install unknown apps" for your browser/files app when asked.
+
+## 5. Turn on the in-app "Help / সাহায্য" button (support agent)
+The app already has a Help button, hidden until two settings exist. It opens your own AI support
+agent (https://ai-support-agent-web.onrender.com), which answers from the StockSathi user guide.
+
+1. **Upload the guide** to the support agent: log in at https://ai-support-agent-web.onrender.com →
+   Dashboard → **Documents** → upload `docs/help/StockSathi-Guide-bn.md` and
+   `docs/help/StockSathi-Guide-en.md` (details in [`docs/help/README.md`](help/README.md)).
+   Try a few questions in the chat (e.g. "ferot kivabe nibo?") before going on.
+2. **Get the snippet:** Dashboard → **Chat widget**. Copy the script tag. It looks like
+   ```html
+   <script async src="https://ai-support-agent-web.onrender.com/embed.js" data-key="w_..." data-color="#c2136b"></script>
+   ```
+   On the same page, if you limit the chat to certain websites, add `https://stocksathi-web.onrender.com`
+   (and your custom domain, if any).
+3. **Set the variables on Render:** Render → `stocksathi-web` → **Environment** → **Add Environment Variable**:
+   | Key | Value |
+   |---|---|
+   | `NEXT_PUBLIC_SUPPORT_WIDGET_SRC` | the `src` from the snippet, e.g. `https://ai-support-agent-web.onrender.com/embed.js` |
+   | `NEXT_PUBLIC_SUPPORT_WIDGET_KEY` | the `data-key` from the snippet (starts with `w_`) |
+   | `NEXT_PUBLIC_SUPPORT_WIDGET_COLOR` | optional: `#059669` (StockSathi green) |
+   Press **Save, rebuild, and deploy** (these values are built into the pages, so a plain restart is not enough).
+4. After the deploy, log in: a **? সাহায্য / Help** button appears in the top bar (on a phone also at the
+   bottom of the ☰ menu). The first click loads the chat; the first answer can take about a minute while
+   the free support server wakes up.
+
+The widget key is public (anyone can see it in a website's HTML), so it is not a secret; still, set it
+only on Render, not in the repository. To turn the button off again, delete either variable and redeploy.
+The Android app shows the live site, so it gets the button without a new APK.

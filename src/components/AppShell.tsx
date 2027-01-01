@@ -14,6 +14,7 @@ import { AssistantPanel } from "./ai";
 import { WarehouseSelect } from "./WarehouseSelect";
 import { useApi } from "@/lib/hooks";
 import { WakingHint } from "./BackendStatus";
+import { HelpButton } from "./HelpButton";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, business, loading, logout } = useAuth();
@@ -101,6 +102,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
+        <div className="shrink-0 px-2 pb-1 md:hidden">
+          <HelpButton variant="menu" onOpened={() => setOpen(false)} />
+        </div>
         <div className="shrink-0 border-t border-slate-100 p-3">
           <p className="truncate text-xs text-slate-500">
             {user.name} · {t(user.role)}
@@ -118,6 +122,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </button>
           <span className="text-gradient flex-1 truncate font-extrabold md:hidden">StockSathi</span>
           <span className="hidden flex-1 truncate text-sm text-slate-500 md:block">{business?.name}</span>
+          <HelpButton />
           <ThemeToggle />
           <LangSwitch />
         </header>

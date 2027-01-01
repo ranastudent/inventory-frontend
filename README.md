@@ -13,6 +13,26 @@ npm install
 npm run dev                  # http://localhost:3000
 ```
 
+## Environment variables
+| Variable | Needed | What it does |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | yes | URL of the inventory-backend API |
+| `NEXT_PUBLIC_SUPPORT_WIDGET_SRC` | optional | `src` of the support agent's `embed.js` (e.g. `https://ai-support-agent-web.onrender.com/embed.js`) |
+| `NEXT_PUBLIC_SUPPORT_WIDGET_KEY` | optional | the widget's public `data-key` (`w_...`) from the support agent's "Chat widget" page |
+| `NEXT_PUBLIC_SUPPORT_WIDGET_COLOR` | optional | `data-color` of the chat, `#rrggbb` |
+
+`NEXT_PUBLIC_*` values are built into the pages, so a change needs a new deploy.
+
+### In-app Help (support agent)
+Logged-in users get a **Help / সাহায্য** button in the header (and in the mobile menu). It opens the
+owner's own AI support agent (`ranastudent/ai-support-agent-frontend`), which answers from the user guide
+in [`docs/help/`](docs/help/README.md). The widget script is loaded only on the first click, never on page load;
+its own round launcher is hidden (the chat keeps its close button) and it follows the app's light/dark theme.
+The widget has no language option: the agent answers in the language the user writes in.
+When `..._SRC` or `..._KEY` is empty the button is not shown at all. The app sends no Content-Security-Policy
+header today; if one is added later, allow the widget origin in `script-src` and `frame-src` (and nothing wider).
+Setup steps for the owner: [`docs/USER-TODO.md`](docs/USER-TODO.md) §5.
+
 ## Quality gates
 - `npm run check` = lint + typecheck + tests (also a git **pre-push hook**)
 - GitHub Actions runs lint, typecheck, tests and a production build on every push.
@@ -45,6 +65,10 @@ Both services are on Render's free plan and sleep after 15 minutes idle. The app
 `Actions → Android APK → Run workflow` (optionally with a release tag such as `v1.0.1`) builds the TWA with
 Bubblewrap from the live manifest, signs it, installs and launches it on an Android emulator (screenshot,
 UI dump and logcat are uploaded as artifacts) and publishes the release. Signing secrets: see `docs/USER-TODO.md`.
+
+## User guide (help desk knowledge base)
+Bengali and English guides for shop owners and staff are in [`docs/help/`](docs/help/README.md): one file per topic
+plus a combined file per language for uploading to the support agent. Update them when a feature changes.
 
 ## Things only the owner can do
 See [`docs/USER-TODO.md`](docs/USER-TODO.md).
