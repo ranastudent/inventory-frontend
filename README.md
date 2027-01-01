@@ -1,17 +1,71 @@
-# StockSathi – Inventory Management Web App
+# StockSathi: Inventory Management for Bangladeshi Shops (Web App)
 
-Frontend for the StockSathi inventory management system.
+[![CI](https://github.com/ranastudent/inventory-frontend/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ranastudent/inventory-frontend/actions/workflows/ci.yml)
+![Next.js 16](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-087EA4?logo=react&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
+![PWA + Android](https://img.shields.io/badge/PWA-Android_APK-3DDC84?logo=android&logoColor=white)
 
-- **Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
-- **Backend repo:** `inventory-backend` (Express + Prisma + Neon Postgres)
-- **Hosting:** Render web service (Singapore)
-- **Live:** https://stocksathi-web.onrender.com
+StockSathi is a multi-tenant inventory, POS and accounting app for small shops and pharmacies in Bangladesh. It works in Bangla and English and runs on a phone, a computer or as an installed Android app.
+
+**[Live app](https://stocksathi-web.onrender.com)** · [Try a demo shop](https://stocksathi-web.onrender.com/login) · [Android APK](https://github.com/ranastudent/inventory-frontend/releases/latest) · [Backend repository](https://github.com/ranastudent/inventory-backend)
 
 [![Watch the 4-minute guide: from the first login to selling, dues, reports and AI](public/videos/stocksathi-guide-poster.jpg)](https://stocksathi-web.onrender.com/#guide)
 
-The picture opens the video guide on the home page (English voice, English and Bangla captions).
-Both videos, the LinkedIn post and how to regenerate them: [docs/VIDEO.md](docs/VIDEO.md),
-[docs/LINKEDIN-POST.md](docs/LINKEDIN-POST.md). Downloads: [release `video-v1`](https://github.com/ranastudent/inventory-frontend/releases/tag/video-v1).
+The picture opens the video guide on the home page. It has an English voice-over with English and Bangla captions.
+
+> The demo runs on Render's free plan, which sleeps when idle. The first page can take about a minute, and the app shows a countdown while the server wakes up.
+
+## Highlights
+
+- **Sell fast:** POS with a barcode scanner or the phone camera, cash and change, receipts, A4 or 80 mm invoices, coupons, loyalty points, price lists, instalments and Bangla voice sales ("রহিমকে দুই কেজি চিনি বাকিতে").
+- **Stock you can trust:** products, variants, batches and expiry (FEFO), serial/IMEI with warranty check, multiple warehouses and transfers, stock count with a scanner, CSV/Excel import and barcode labels.
+- **Money:** purchases and purchase orders, supplier and customer ledgers, dues (baki) and SMS reminders, cashbook and day close, expenses, profit and loss.
+- **Reports:** dashboard, sales, stock, profit margin, ABC analysis, VAT, staff commission, busy hours, CSV and PDF export (with Bangla text).
+- **AI on the free Gemini API:** an AI assistant that can look up the shop's data, a daily summary, reorder suggestions, demand forecast, and memo photo scanning that drafts a purchase.
+- **For the customer side:** a website, Messenger and WhatsApp chatbot that answers prices and stock from live data, plus Steadfast and Pathao courier booking.
+- **Business and security:** owner, manager and staff roles (staff never see cost or profit), two-step login, Sign in with Google, device sessions, API keys, webhooks and backups, and FREE/BASIC/PRO plans with a super-admin panel.
+- **Made for the people who use it:** Bangla and English, light, dark and system themes, an animated mascot "Sathi" (সাথী), pharmacy mode, an in-app help desk, a public landing page, a PWA that opens offline, and a signed Android app.
+
+## Screenshots
+
+| Dashboard (dark, Bangla) | POS on a phone |
+|---|---|
+| ![Dashboard in dark mode, Bangla](https://raw.githubusercontent.com/ranastudent/inventory-frontend/main/docs/screenshots/after-dashboard-dark-bn.png) | ![POS on a phone](https://raw.githubusercontent.com/ranastudent/inventory-frontend/main/docs/screenshots/after-pos-light-bn-mobile.png) |
+| **Reports** | **Home page with the video guide** |
+| ![Reports](https://raw.githubusercontent.com/ranastudent/inventory-frontend/main/docs/screenshots/after-reports-dark-bn.png) | ![Home page](https://raw.githubusercontent.com/ranastudent/inventory-frontend/main/docs/screenshots/video/home-desktop.png) |
+| **Sign in with Google** | **Server wake-up countdown** |
+| ![Login with Google](https://raw.githubusercontent.com/ranastudent/inventory-frontend/main/docs/screenshots/google-signin/login-light-en-desktop.png) | ![Wake-up banner](https://raw.githubusercontent.com/ranastudent/inventory-frontend/main/docs/screenshots/coldstart-waking-en-dark-desktop.png) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Shop owner or staff<br/>browser, PWA or Android app] --> W[Next.js web app<br/>Render]
+  W -- "REST + JWT" --> A[Express API<br/>Render]
+  A --> D[(PostgreSQL<br/>Neon)]
+  A --> G[Gemini AI]
+  A --> X[SMS, courier,<br/>Messenger, WhatsApp]
+  C[GitHub Actions] -- "tests pass" --> W
+  C -- "tests pass" --> A
+  C -- "daily jobs" --> A
+```
+
+- Every push runs lint, type checks, unit tests and a production build. Render deploys only after those checks pass, so a broken commit never replaces the running site.
+- Both services are on free plans. Scheduled jobs (daily summary, low-stock, due and expiry alerts) run from GitHub Actions instead of paid cron jobs.
+
+## Tech stack
+
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS 4 · Vitest and Testing Library · Playwright · ZXing barcode scanning · Google Identity Services · Bubblewrap (Android TWA) · GitHub Actions · Render
+
+## Author
+
+**Reduanul Islam** ([@ranastudent](https://github.com/ranastudent)): design, frontend, backend and deployment.
+
+---
+
+## Developer notes
 
 ## Local setup
 ```bash
@@ -49,7 +103,7 @@ See the backend README for the phase roadmap.
 
 ## Live
 - Web app: https://stocksathi-web.onrender.com (installable PWA)
-- Android app: GitHub → Releases → `StockSathi-<version>.apk` (repository is private: log in first)
+- Android app: GitHub → Releases → `StockSathi-<version>.apk` 
 
 Both services are on Render's free plan and sleep after 15 minutes idle. The app wakes the backend as soon as a page opens and shows a friendly countdown; see [docs/COLD-START.md](docs/COLD-START.md).
 
