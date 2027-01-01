@@ -8,7 +8,7 @@ import { join } from "node:path";
 const root = import.meta.dirname;
 const src = join(root, "src");
 const dist = join(root, "dist");
-const SITE_URL = (process.env.SITE_URL || "https://stocksathi.onrender.com").replace(/\/$/, "");
+const SITE_URL = (process.env.SITE_URL || "https://stocksathi-4jy0.onrender.com").replace(/\/$/, "");
 
 rmSync(dist, { recursive: true, force: true });
 cpSync(src, dist, { recursive: true });

@@ -1,6 +1,6 @@
 # Always-on home site (`landing/`)
 
-**Home (always on):** https://stocksathi.onrender.com *(placeholder until the Render Static Site is created)*
+**Home (always on):** https://stocksathi-4jy0.onrender.com *(placeholder until the Render Static Site is created)*
 **App:** https://stocksathi-web.onrender.com
 
 ## Why
@@ -51,7 +51,7 @@ No keep-alive pinger: the servers are only woken when someone opens the home pag
 | Build command | `npm run build` |
 | Publish directory | `dist` |
 | Auto-deploy | "After CI checks pass" (the **Home site** job in `ci.yml` builds and checks it) |
-| Environment variable (optional) | `SITE_URL` = the final home URL, e.g. `https://stocksathi.onrender.com` (used in canonical, Open Graph, sitemap; this is also the default) |
+| Environment variable (optional) | `SITE_URL` = the final home URL, e.g. `https://stocksathi-4jy0.onrender.com` (used in canonical, Open Graph, sitemap; this is also the default) |
 | Redirects/rewrites | none needed (one page; unknown paths may 404) |
 
 Headers (Settings → Headers), optional but recommended:

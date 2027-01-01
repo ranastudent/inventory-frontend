@@ -24,7 +24,7 @@ What it does:
 Tech stack: Next.js 16 + React 19 + Tailwind CSS on the frontend; Node.js, Express, Prisma and PostgreSQL (Neon) on the backend; Gemini AI; Playwright, Vitest and GitHub Actions CI; deployed on Render.
 
 Try the demo shop in one click (no sign-up), or watch the 4-minute guide:
-👉 https://stocksathi.onrender.com
+👉 https://stocksathi-4jy0.onrender.com
 
 Code:
 Frontend: https://github.com/ranastudent/inventory-frontend
@@ -56,7 +56,7 @@ I'd love your feedback, especially from shop owners and anyone building for Bang
 প্রযুক্তি: ফ্রন্টএন্ডে Next.js 16, React 19, Tailwind CSS; ব্যাকএন্ডে Node.js, Express, Prisma, PostgreSQL (Neon); Gemini AI; Playwright, Vitest আর GitHub Actions CI; Render-এ ডিপ্লয় করা।
 
 এক ক্লিকে ডেমো শপ চালিয়ে দেখুন (সাইন-আপ লাগবে না), অথবা ৪ মিনিটের গাইড ভিডিও দেখুন:
-👉 https://stocksathi.onrender.com
+👉 https://stocksathi-4jy0.onrender.com
 
 কোড:
 ফ্রন্টএন্ড: https://github.com/ranastudent/inventory-frontend

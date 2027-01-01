@@ -9,9 +9,9 @@
 
 StockSathi is a multi-tenant inventory, POS and accounting app for small shops and pharmacies in Bangladesh. It works in Bangla and English and runs on a phone, a computer or as an installed Android app.
 
-**[Live: home page](https://stocksathi.onrender.com)** · [Open the app](https://stocksathi-web.onrender.com) · [Try a demo shop](https://stocksathi-web.onrender.com/login?demo=general) · [Android APK](https://github.com/ranastudent/inventory-frontend/releases/latest) · [Backend repository](https://github.com/ranastudent/inventory-backend)
+**[Live: home page](https://stocksathi-4jy0.onrender.com)** · [Open the app](https://stocksathi-web.onrender.com) · [Try a demo shop](https://stocksathi-web.onrender.com/login?demo=general) · [Android APK](https://github.com/ranastudent/inventory-frontend/releases/latest) · [Backend repository](https://github.com/ranastudent/inventory-backend)
 
-[![Watch the 4-minute guide: from the first login to selling, dues, reports and AI](public/videos/stocksathi-guide-poster.jpg)](https://stocksathi.onrender.com/#guide)
+[![Watch the 4-minute guide: from the first login to selling, dues, reports and AI](public/videos/stocksathi-guide-poster.jpg)](https://stocksathi-4jy0.onrender.com/#guide)
 
 The picture opens the video guide on the always-on home page. It has an English voice-over with English and Bangla captions.
 
@@ -102,7 +102,7 @@ Setup steps for the owner: [`docs/USER-TODO.md`](docs/USER-TODO.md) §5.
 See the backend README for the phase roadmap.
 
 ## Live
-- Home page (always on): https://stocksathi.onrender.com, built from [`landing/`](landing/), see [docs/HOME-SITE.md](docs/HOME-SITE.md)
+- Home page (always on): https://stocksathi-4jy0.onrender.com, built from [`landing/`](landing/), see [docs/HOME-SITE.md](docs/HOME-SITE.md)
 - Open the app: https://stocksathi-web.onrender.com (installable PWA)
 - Android app: GitHub → Releases → `StockSathi-<version>.apk` 
 
