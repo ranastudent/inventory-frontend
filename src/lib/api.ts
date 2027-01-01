@@ -77,7 +77,7 @@ export async function api<T = any>(
     return asleep();
   }
 
-  if (res.status === 401 && token && typeof window !== "undefined" && !path.startsWith("/api/auth/login")) {
+  if (res.status === 401 && token && typeof window !== "undefined" && !path.startsWith("/api/auth/login") && !path.startsWith("/api/auth/google")) {
     setToken(null);
     if (!window.location.pathname.startsWith("/login")) window.location.href = "/login";
   }

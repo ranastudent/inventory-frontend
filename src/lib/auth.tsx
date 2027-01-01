@@ -12,6 +12,9 @@ export interface User {
   role: Role;
   businessId: string;
   twoFactorEnabled?: boolean;
+  /** Set by the backend when a Google account is linked / when the account has a password. */
+  googleLinked?: boolean;
+  hasPassword?: boolean;
 }
 export interface Business {
   id: string;
@@ -27,6 +30,9 @@ export interface Business {
 type Session = { token: string; user: User; business: Business };
 /** Login result: done, or a two-step login challenge that needs a 6-digit code. */
 export type LoginResult = { ok: true } | { ok: false; challengeToken: string };
+/** Google sign-in result: like LoginResult, or a new Google user who still has to name the shop. */
+export type GoogleResult = LoginResult | { ok: false; needsBusiness: true; email?: string; name?: string };
+export type BusinessType = "GENERAL" | "PHARMACY";
 
 interface AuthState {
   user: User | null;
@@ -34,6 +40,7 @@ interface AuthState {
   loading: boolean;
   login: (email: string, password: string) => Promise<LoginResult>;
   loginWithCode: (challengeToken: string, code: string) => Promise<{ recoveryCodesLeft?: number }>;
+  loginWithGoogle: (credential: string, shop?: { businessName: string; businessType: BusinessType }) => Promise<GoogleResult>;
   startDemo: (type?: "general" | "pharmacy") => Promise<void>;
   register: (data: { businessName: string; name: string; email: string; password: string; phone?: string; businessType?: "GENERAL" | "PHARMACY" }) => Promise<void>;
   logout: () => void;
@@ -105,6 +112,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return { recoveryCodesLeft: res.recoveryCodesLeft };
   };
 
+  const loginWithGoogle: AuthState["loginWithGoogle"] = async (credential, shop) => {
+    const res = await api<Session | { twoFactorRequired: true; challengeToken: string } | { needsBusiness: true; email?: string; name?: string }>("/api/auth/google", {
+      body: { credential, ...(shop ?? {}) }
+    });
+    if ("needsBusiness" in res && res.needsBusiness) return { ok: false, needsBusiness: true, email: res.email, name: res.name };
+    if ("twoFactorRequired" in res && res.twoFactorRequired) return { ok: false, challengeToken: res.challengeToken };
+    accept(res as Session);
+    return { ok: true };
+  };
+
   const startDemo = async (type: "general" | "pharmacy" = "general") => {
     accept(await api<Session>("/api/demo", { body: { type } }));
   };
@@ -125,7 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const can = (...roles: Role[]) => !!user && roles.includes(user.role);
 
   return (
-    <AuthContext.Provider value={{ user, business, loading, login, loginWithCode, startDemo, register, logout, refresh, can }}>
+    <AuthContext.Provider value={{ user, business, loading, login, loginWithCode, loginWithGoogle, startDemo, register, logout, refresh, can }}>
       {children}
     </AuthContext.Provider>
   );
