@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { Alert, Button, Input } from "@/components/ui";
+import { useSendWhenAwake, WaitingForServer } from "@/components/BackendStatus";
+import { errorMessage } from "@/lib/hooks";
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -15,6 +17,7 @@ export default function RegisterPage() {
   const [businessType, setBusinessType] = useState<"GENERAL" | "PHARMACY">("GENERAL");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const { waiting, run } = useSendWhenAwake();
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
 
   async function onSubmit(e: React.FormEvent) {
@@ -22,10 +25,10 @@ export default function RegisterPage() {
     setError("");
     setLoading(true);
     try {
-      await register({ ...form, phone: form.phone || undefined, businessType });
+      await run(() => register({ ...form, phone: form.phone || undefined, businessType }));
       router.replace("/dashboard");
     } catch (err: any) {
-      setError(err.message ?? t("Registration failed"));
+      setError(errorMessage(err) || t("Registration failed"));
     } finally {
       setLoading(false);
     }
@@ -58,8 +61,9 @@ export default function RegisterPage() {
       <Input label={t("Phone (optional)")} name="phone" value={form.phone} onChange={set("phone")} />
       <Input label={t("Password")} name="password" type="password" required minLength={8} value={form.password} onChange={set("password")} hint={t("At least 8 characters")} autoComplete="new-password" />
       <Button type="submit" loading={loading} className="w-full">
-        {t("Create account")}
+        {waiting ? t("Waiting for the server to wake up…") : t("Create account")}
       </Button>
+      {waiting && <WaitingForServer />}
       <p className="text-center text-sm text-slate-500">
         {t("Already have an account?")}{" "}
         <Link href="/login" className="font-medium text-emerald-700 hover:underline">

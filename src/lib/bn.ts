@@ -1066,7 +1066,24 @@ export const bn: Record<string, string> = {
   "EXPENSE": "খরচ",
   "EARN": "অর্জন",
   "REDEEM": "ব্যবহার",
-  "ADJUST": "সমন্বয়"
+  "ADJUST": "সমন্বয়",
+  // Backend wake-up (Render free plan)
+  "Waking up the server…": "সার্ভার জাগানো হচ্ছে…",
+  "Our server is on Render's free plan, so it goes to sleep after 15 minutes without use. It is waking up now, please wait a moment.":
+    "আমাদের সার্ভার Render-এর ফ্রি প্ল্যানে চলে, তাই ১৫ মিনিট ব্যবহার না হলে ঘুমিয়ে পড়ে। এখন জেগে উঠছে, একটু অপেক্ষা করুন।",
+  "About {s}s left": "আর প্রায় {s} সেকেন্ড",
+  "Almost there…": "প্রায় হয়ে এসেছে…",
+  "{s}s elapsed": "{s} সেকেন্ড পেরিয়েছে",
+  "Server is ready ✓": "সার্ভার প্রস্তুত ✓",
+  "Sathi is waking up": "সাথী ঘুম থেকে উঠছে",
+  "Server is taking longer than usual": "সার্ভার স্বাভাবিকের চেয়ে বেশি সময় নিচ্ছে",
+  "Still checking every few seconds. The page will update by itself.": "কয়েক সেকেন্ড পরপর দেখছি। পেজ নিজে থেকেই আপডেট হবে।",
+  "Loading will continue automatically when the server wakes up.": "সার্ভার জেগে উঠলে ডেটা নিজে থেকেই লোড হবে।",
+  "The server is waking up. Please try again in a moment.": "সার্ভার জেগে উঠছে। একটু পরে আবার চেষ্টা করুন।",
+  "The server is not answering. Please try again later.": "সার্ভার সাড়া দিচ্ছে না। একটু পরে আবার চেষ্টা করুন।",
+  "Waiting for the server to wake up…": "সার্ভার জাগার অপেক্ষায়…",
+  "Your request will be sent as soon as the server is ready.": "সার্ভার প্রস্তুত হলেই আপনার অনুরোধ নিজে থেকে পাঠানো হবে।",
+  Hide: "লুকান",
 };
 
 /** Keys passed to t() from variables (enums, API values); the i18n test checks these too. */
@@ -1085,5 +1102,6 @@ export const dynamicKeys = [
   "Invoice & statement links", "Stock count", "Cashbook", "Barcode labels", "Purchase orders", "Price lists", "Coupons & loyalty", "Installments", "Advanced reports", "API keys & webhooks",
   "DRAFT", "APPROVED", "SENT", "PARTIAL", "RECEIVED", "OPEN", "COMPLETED", "ACTIVE", "PAID", "FAILED", "SENDING",
   "active", "inactive", "scheduled", "expired", "used_up", "matched", "short", "over",
+  "The server is waking up. Please try again in a moment.", "The server is not answering. Please try again later.",
   "MANUAL", "TRANSFER", "DAY_CLOSE", "EXPENSE", "EARN", "REDEEM", "RETURN", "ADJUST"
 ];

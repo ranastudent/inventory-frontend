@@ -7,6 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { errorMessage } from "@/lib/hooks";
 import { Alert, Button, Input } from "@/components/ui";
+import { useSendWhenAwake, WaitingForServer } from "@/components/BackendStatus";
 
 export default function LoginPage() {
   const { login, loginWithCode, startDemo } = useAuth();
@@ -19,6 +20,7 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState<"" | "general" | "pharmacy">("");
+  const { waiting, run } = useSendWhenAwake();
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -26,10 +28,10 @@ export default function LoginPage() {
     setLoading(true);
     try {
       if (challenge) {
-        await loginWithCode(challenge, code);
+        await run(() => loginWithCode(challenge, code));
         router.replace("/dashboard");
       } else {
-        const res = await login(email, password);
+        const res = await run(() => login(email, password));
         if (res.ok) router.replace("/dashboard");
         else setChallenge(res.challengeToken);
       }
@@ -44,7 +46,7 @@ export default function LoginPage() {
     setError("");
     setDemoLoading(type);
     try {
-      await startDemo(type);
+      await run(() => startDemo(type));
       router.replace("/dashboard");
     } catch (err) {
       setError(errorMessage(err));
@@ -71,8 +73,9 @@ export default function LoginPage() {
           className="text-center text-lg tracking-[0.4em]"
         />
         <Button type="submit" loading={loading} className="w-full">
-          {t("Verify and login")}
+          {waiting ? t("Waiting for the server to wake up…") : t("Verify and login")}
         </Button>
+        {waiting && <WaitingForServer />}
         <button type="button" onClick={() => (setChallenge(null), setCode(""))} className="w-full text-center text-sm text-slate-500 hover:underline">
           {t("Back")}
         </button>
@@ -87,8 +90,9 @@ export default function LoginPage() {
         <Input label={t("Email")} name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
         <Input label={t("Password")} name="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         <Button type="submit" loading={loading} className="w-full">
-          {t("Login")}
+          {waiting ? t("Waiting for the server to wake up…") : t("Login")}
         </Button>
+        {waiting && <WaitingForServer />}
         <p className="text-center text-sm text-slate-500">
           {t("New business?")}{" "}
           <Link href="/register" className="font-medium text-emerald-700 hover:underline">

@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api, getToken, setToken } from "./api";
+import { backend, BackendWakingError } from "./backend";
 
 export type Role = "OWNER" | "MANAGER" | "STAFF";
 export interface User {
@@ -58,16 +59,29 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const me = await api<{ user: User; business: Business }>("/api/auth/me");
       setUser(me.user);
       setBusiness(me.business);
-    } catch {
+    } catch (e) {
+      // A sleeping backend is not a logged-out user: keep the token and try again once it wakes.
+      if (e instanceof BackendWakingError || e instanceof TypeError) return;
       setToken(null);
       setUser(null);
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   }, []);
 
   useEffect(() => {
     refresh();
+  }, [refresh]);
+
+  // If the first /me gave up while the backend was down, try again when it comes back.
+  useEffect(() => {
+    let seen = backend.get().readyCount;
+    return backend.subscribe(() => {
+      const { readyCount } = backend.get();
+      if (readyCount !== seen) {
+        seen = readyCount;
+        refresh();
+      }
+    });
   }, [refresh]);
 
   const accept = (res: Session) => {

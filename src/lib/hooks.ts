@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, ApiError } from "./api";
+import { backend, BackendWakingError } from "./backend";
+import { translate, type Lang } from "./i18n";
 
 type Query = Record<string, string | number | boolean | undefined | null>;
 
@@ -34,6 +36,23 @@ export function useApi<T>(path: string | null, query?: Query) {
     load();
   }, [load]);
 
+  // When the backend wakes up after a cold start, load again if this load failed meanwhile
+  // (GETs already wait for the backend, so this only covers requests that gave up).
+  const errorRef = useRef(error);
+  useEffect(() => {
+    errorRef.current = error;
+  }, [error]);
+  useEffect(() => {
+    let seen = backend.get().readyCount;
+    return backend.subscribe(() => {
+      const { readyCount } = backend.get();
+      if (readyCount !== seen) {
+        seen = readyCount;
+        if (errorRef.current) load();
+      }
+    });
+  }, [load]);
+
   return { data, error, loading, reload: load, setData };
 }
 
@@ -48,6 +67,10 @@ export function useDebounced<T>(value: T, ms = 300): T {
 
 export function errorMessage(e: unknown): string {
   if (!e) return "";
+  if (e instanceof BackendWakingError) {
+    const lang: Lang = typeof document !== "undefined" && document.documentElement.lang === "bn" ? "bn" : "en";
+    return translate(lang, e.message);
+  }
   if (e instanceof ApiError) {
     const d = e.details as any;
     if (e.status === 402) {

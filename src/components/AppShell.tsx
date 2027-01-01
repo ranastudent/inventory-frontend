@@ -13,6 +13,7 @@ import { LangSwitch } from "./LangSwitch";
 import { AssistantPanel } from "./ai";
 import { WarehouseSelect } from "./WarehouseSelect";
 import { useApi } from "@/lib/hooks";
+import { WakingHint } from "./BackendStatus";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, business, loading, logout } = useAuth();
@@ -40,7 +41,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (loading || !user)
     return (
       <div className="flex min-h-screen items-center justify-center">
-        <MascotMessage mood="think" title={t("Loading…")} />
+        <MascotMessage mood="think" title={t("Loading…")}>
+          <WakingHint />
+        </MascotMessage>
       </div>
     );
 

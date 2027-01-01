@@ -2,7 +2,7 @@
 
 const cn = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
-export type MascotMood = "wave" | "happy" | "celebrate" | "sad" | "think" | "alert" | "idle";
+export type MascotMood = "wave" | "happy" | "celebrate" | "sad" | "think" | "alert" | "idle" | "sleepy";
 
 const BODY_ANIM: Record<MascotMood, string> = {
   wave: "m-bob",
@@ -11,7 +11,8 @@ const BODY_ANIM: Record<MascotMood, string> = {
   sad: "m-droop",
   think: "m-bob",
   alert: "m-shake",
-  idle: "m-bob"
+  idle: "m-bob",
+  sleepy: "m-droop"
 };
 
 const MOUTH: Record<MascotMood, string> = {
@@ -21,7 +22,8 @@ const MOUTH: Record<MascotMood, string> = {
   sad: "M52 83 Q60 76 68 83",
   think: "M55 80 Q60 81 65 79",
   alert: "M54 82 Q60 78 66 82",
-  idle: "M53 78 Q60 84 67 78"
+  idle: "M53 78 Q60 84 67 78",
+  sleepy: ""
 };
 
 /**
@@ -88,8 +90,13 @@ export function Mascot({ mood = "idle", size = 120, className, label }: { mood?:
           </g>
         )}
         {/* eyes */}
-        <g className="m-blink">
-          {mood === "happy" || mood === "celebrate" ? (
+        <g className={mood === "sleepy" ? undefined : "m-blink"}>
+          {mood === "sleepy" ? (
+            <g stroke="#1f2937" strokeWidth="3" strokeLinecap="round" fill="none">
+              <path d="M42 68 Q47 73 52 68" />
+              <path d="M68 68 Q73 73 78 68" />
+            </g>
+          ) : mood === "happy" || mood === "celebrate" ? (
             <g stroke="#1f2937" strokeWidth="3" strokeLinecap="round" fill="none">
               <path d="M42 69 Q47 63 52 69" />
               <path d="M68 69 Q73 63 78 69" />
@@ -106,7 +113,11 @@ export function Mascot({ mood = "idle", size = 120, className, label }: { mood?:
         {/* cheeks + mouth */}
         <circle cx="39" cy="78" r="4" fill="#f29e8e" opacity="0.75" />
         <circle cx="81" cy="78" r="4" fill="#f29e8e" opacity="0.75" />
-        <path d={MOUTH[mood]} stroke="#3b2a1a" strokeWidth="2.6" strokeLinecap="round" fill={mood === "celebrate" ? "#c2410c" : "none"} />
+        {mood === "sleepy" ? (
+          <ellipse cx="60" cy="81" rx="4.5" ry="5.5" fill="#7c2d12" stroke="#3b2a1a" strokeWidth="2" className="m-yawn" />
+        ) : (
+          <path d={MOUTH[mood]} stroke="#3b2a1a" strokeWidth="2.6" strokeLinecap="round" fill={mood === "celebrate" ? "#c2410c" : "none"} />
+        )}
         {mood === "sad" && <path d="M80 72 q2 5 0 7 q-2 -2 0 -7" fill="#7dd3fc" />}
       </g>
       {mood === "think" && (
@@ -114,6 +125,13 @@ export function Mascot({ mood = "idle", size = 120, className, label }: { mood?:
           <circle cx="96" cy="26" r="3" />
           <circle cx="104" cy="20" r="3.5" />
           <circle cx="113" cy="13" r="4" />
+        </g>
+      )}
+      {mood === "sleepy" && (
+        <g className="m-zzz" fill="#0d9488" fontWeight="700" fontFamily="system-ui, sans-serif">
+          <text x="92" y="32" fontSize="11">z</text>
+          <text x="100" y="22" fontSize="14">z</text>
+          <text x="110" y="10" fontSize="17">Z</text>
         </g>
       )}
       {mood === "alert" && (

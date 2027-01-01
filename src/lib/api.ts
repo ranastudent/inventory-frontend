@@ -1,3 +1,5 @@
+import { backend, BackendWakingError, WAKING_STATUSES } from "./backend";
+
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000").replace(/\/$/, "");
 
 const TOKEN_KEY = "inv_token";
@@ -38,26 +40,64 @@ export function buildUrl(path: string, query?: Query): string {
 
 export async function api<T = any>(
   path: string,
-  options: { method?: string; body?: unknown; query?: Query; raw?: boolean } = {}
+  options: { method?: string; body?: unknown; query?: Query; raw?: boolean } = {},
+  /** Internal: true for the one automatic retry of a GET after the backend woke up. */
+  retried = false
 ): Promise<T> {
   const headers: Record<string, string> = {};
   const token = getToken();
   if (token) headers.Authorization = `Bearer ${token}`;
   if (options.body !== undefined) headers["Content-Type"] = "application/json";
+  const method = (options.method ?? (options.body !== undefined ? "POST" : "GET")).toUpperCase();
+  const isGet = method === "GET";
 
-  const res = await fetch(buildUrl(path, options.query), {
-    method: options.method ?? (options.body !== undefined ? "POST" : "GET"),
-    headers,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined
-  });
+  // While the backend is known to be waking, hold GETs until it is ready instead of piling up requests.
+  if (isGet && !retried && backend.get().phase === "waking") await backend.whenReady();
+
+  // The backend looks asleep (Render free plan): GETs wait for it and retry once; writes are not
+  // resent automatically because we cannot know whether they reached the server.
+  const asleep = async (): Promise<T> => {
+    backend.markWaking();
+    if (isGet && !retried) {
+      await backend.whenReady();
+      return api<T>(path, options, true);
+    }
+    throw new BackendWakingError();
+  };
+
+  let res: Response;
+  try {
+    res = await fetch(buildUrl(path, options.query), {
+      method,
+      headers,
+      body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+    });
+  } catch (e) {
+    if ((e as Error)?.name === "AbortError") throw e;
+    return asleep();
+  }
 
   if (res.status === 401 && token && typeof window !== "undefined" && !path.startsWith("/api/auth/login")) {
     setToken(null);
     if (!window.location.pathname.startsWith("/login")) window.location.href = "/login";
   }
+  const text = options.raw ? "" : await res.text();
+  let data: any = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    data = null;
+  }
+  // Render's proxy answers 502/503/504 with its own page while the service starts; our API always
+  // sends JSON with an `error` field, so a JSON error is a real answer from the app.
+  if (WAKING_STATUSES.has(res.status) && !(data && typeof data === "object" && "error" in data)) {
+    if (options.raw) backend.markWaking();
+    else return asleep();
+  } else {
+    backend.markReady();
+  }
   if (options.raw) return res as unknown as T;
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : null;
+  if (text && data === null) throw new ApiError(res.status, `Request failed (${res.status})`);
   if (!res.ok) throw new ApiError(res.status, data?.error ?? `Request failed (${res.status})`, data?.details);
   return data as T;
 }

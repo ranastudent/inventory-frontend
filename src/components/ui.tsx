@@ -3,6 +3,8 @@
 import { forwardRef, useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
 import { Mascot, type MascotMood } from "./Mascot";
+import { WakingHint } from "./BackendStatus";
+import { errorMessage } from "@/lib/hooks";
 
 export function cn(...classes: (string | false | null | undefined)[]) {
   return classes.filter(Boolean).join(" ");
@@ -223,6 +225,7 @@ export function Spinner({ rows = 5 }: { rows?: number }) {
   const t = useT();
   return (
     <div className="space-y-3 py-4" role="status" aria-label={t("Loading…")}>
+      <WakingHint />
       <Skeleton className="h-5 w-40" />
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="flex items-center gap-3">
@@ -237,13 +240,16 @@ export function Spinner({ rows = 5 }: { rows?: number }) {
 
 export function SkeletonStats({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden>
-      {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="surface rounded-2xl border p-4">
-          <Skeleton className="h-3 w-24" />
-          <Skeleton className="mt-3 h-7 w-32" />
-        </div>
-      ))}
+    <div className="space-y-3">
+      <WakingHint />
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-hidden>
+        {Array.from({ length: count }, (_, i) => (
+          <div key={i} className="surface rounded-2xl border p-4">
+            <Skeleton className="h-3 w-24" />
+            <Skeleton className="mt-3 h-7 w-32" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -300,7 +306,7 @@ export function Pagination({ page, pageSize, total, onPage }: { page: number; pa
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const t = useT();
   if (!error) return null;
-  const msg = error instanceof Error ? error.message : String(error);
+  const msg = errorMessage(error);
   return (
     <Alert>
       <span>{msg}</span>

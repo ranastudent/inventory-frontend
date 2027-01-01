@@ -24,6 +24,8 @@ See the backend README for the phase roadmap.
 - Web app: https://stocksathi-web.onrender.com (installable PWA)
 - Android app: GitHub → Releases → `StockSathi-<version>.apk` (repository is private: log in first)
 
+Both services are on Render's free plan and sleep after 15 minutes idle. The app wakes the backend as soon as a page opens and shows a friendly countdown; see [docs/COLD-START.md](docs/COLD-START.md).
+
 ## What is built (by phase)
 | Phase | Pages / features |
 |---|---|
