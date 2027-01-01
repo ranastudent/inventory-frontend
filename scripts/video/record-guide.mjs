@@ -142,16 +142,15 @@ await beat("checkout", async () => {
 });
 
 await beat("invoice", async () => {
-  await sleep(700);
-  await hover(page.getByRole("button", { name: /Print receipt/ }), 700);
-  await highlight(page.getByRole("button", { name: /Print receipt/ }), 900);
+  await hover(page.getByRole("button", { name: /Print receipt/ }), 500);
+  await highlight(page.getByRole("button", { name: /Print receipt/ }), 700);
   await click(page.getByRole("button", { name: /^New sale$/ }));
   await sidebar("Sales");
   await click(page.getByRole("link", { name: /^INV-/ }).first());
   await click(page.getByRole("button", { name: /Share invoice/ }));
   await page.getByRole("dialog").getByText(/WhatsApp/).first().waitFor();
-  await hover(page.getByRole("dialog").getByText(/WhatsApp/).first(), 600);
-  await highlight(page.getByRole("dialog").getByText(/WhatsApp/).first(), 1200);
+  await hover(page.getByRole("dialog").getByText(/WhatsApp/).first(), 450);
+  await highlight(page.getByRole("dialog").getByText(/WhatsApp/).first(), 1000);
   await page.keyboard.press("Escape");
 });
 
@@ -218,18 +217,21 @@ await page.getByText(/AI daily summary/).first().waitFor();
 
 await beat("ai", async () => {
   const card = page.getByText(/AI daily summary/).first().locator("xpath=ancestor::*[contains(@class,'rounded')][1]");
-  await card.locator("p.whitespace-pre-wrap").waitFor({ timeout: 60000 }).catch(() => {});
+  await card.locator("p.whitespace-pre-wrap").waitFor({ timeout: 25000 }).catch(() => {});
   await highlight(card, 5200);
-  await sidebar("Reorder \\(AI\\)");
-  await sleep(2500);
-  await highlight(page.locator("main").first(), 2000);
+  if (!dry) {
+    // Each visit asks the AI, and the test account has 10 requests a day.
+    await sidebar("Reorder \\(AI\\)");
+    await sleep(2500);
+    await highlight(page.locator("main").first(), 2000);
+  }
 });
 
 await beat("ai-chat", async () => {
   await click(page.getByRole("button", { name: /assistant|AI|✨/i }).last());
   const q = page.getByPlaceholder("Type your question…");
   await type(q, "Which product sold the most this week?", { delay: 35 });
-  await page.keyboard.press("Enter");
+  if (!dry) await page.keyboard.press("Enter");
 });
 // Give the answer time to appear, with the voice silent.
 await page.getByText(/sold|best|most/i).last().waitFor({ timeout: 30000 }).catch(() => {});

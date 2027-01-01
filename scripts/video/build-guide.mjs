@@ -18,10 +18,30 @@ const pub = path.join(ROOT, "public", "videos");
 fs.mkdirSync(pub, { recursive: true });
 const ff = (...args) => execFileSync("ffmpeg", ["-hide_banner", "-loglevel", "error", "-y", ...args], { stdio: "inherit" });
 
-const { t0, end, frames } = JSON.parse(fs.readFileSync(path.join(clip, "frames.json"), "utf8"));
+const rec = JSON.parse(fs.readFileSync(path.join(clip, "frames.json"), "utf8"));
 const marks = JSON.parse(fs.readFileSync(path.join(clip, "marks.json"), "utf8"));
 const timing = loadTiming("guide");
-const duration = end - t0;
+
+// Optional cuts.json next to the recording: [[from, to], ...] in seconds of the
+// recording, or [{ beat, from, to }] relative to a beat's start. Removes dead
+// air (e.g. waiting for the network); narration is placed after the cut.
+const cutsFile = path.join(clip, "cuts.json");
+const cuts = (fs.existsSync(cutsFile) ? JSON.parse(fs.readFileSync(cutsFile, "utf8")) : [])
+  .map((c) => (Array.isArray(c) ? c : [marks.find((m) => m.id === c.beat).t + c.from, marks.find((m) => m.id === c.beat).t + c.to]))
+  .sort((a, b) => b[0] - a[0]);
+let rel = rec.frames.map((f) => ({ file: f.file, t: Math.max(0, f.t - rec.t0) }));
+let end = rec.end - rec.t0;
+for (const [a, b] of cuts) {
+  const before = rel.filter((f) => f.t < a);
+  const shown = rel.filter((f) => f.t < b).pop();
+  const after = rel.filter((f) => f.t >= b).map((f) => ({ ...f, t: f.t - (b - a) }));
+  rel = [...before, ...(shown ? [{ ...shown, t: a }] : []), ...after];
+  for (const m of marks) if (m.t >= b) m.t -= b - a;
+  end -= b - a;
+}
+const t0 = 0;
+const frames = rel;
+const duration = end;
 
 // 1. Frames (sent only when the page changes) -> constant 30 fps picture.
 const list = [];
@@ -67,7 +87,7 @@ const bg = "data:image/jpeg;base64," + fs.readFileSync(still).toString("base64")
 const icon = "data:image/png;base64," + fs.readFileSync(path.join(ROOT, "public", "icons", "icon-192.png")).toString("base64");
 await page.setContent(`<!doctype html><html><body style="margin:0">
 <div style="position:relative;width:1280px;height:720px;background:url(${bg}) center/cover;font-family:Inter,sans-serif;overflow:hidden">
-  <div style="position:absolute;inset:0;background:linear-gradient(100deg,rgba(6,78,59,.94) 0%,rgba(6,78,59,.82) 42%,rgba(6,78,59,.15) 75%)"></div>
+  <div style="position:absolute;inset:0;background:linear-gradient(100deg,rgba(4,60,46,.97) 0%,rgba(4,60,46,.93) 48%,rgba(4,60,46,.35) 78%,rgba(4,60,46,.2) 100%)"></div>
   <div style="position:absolute;left:72px;top:150px;color:#fff;max-width:640px">
     <img src="${icon}" style="width:88px;height:88px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.3)">
     <div style="margin-top:26px;font-size:22px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#a7f3d0">Video guide · ${Math.round(duration / 60)} minutes</div>
@@ -81,6 +101,27 @@ await page.setContent(`<!doctype html><html><body style="margin:0">
 await page.waitForTimeout(300);
 await page.screenshot({ path: path.join(pub, "stocksathi-guide-poster.jpg"), type: "jpeg", quality: 85 });
 await browser.close();
+
+// 7. Chapters for the landing page player.
+const CHAPTERS = {
+  intro: "What StockSathi is",
+  register: "Create an account or open the demo",
+  language: "Language and theme",
+  category: "Add a category and a product",
+  purchase: "Record a purchase",
+  pos: "Sell at the POS",
+  invoice: "Print or share the invoice",
+  credit: "Credit sale and taking payment",
+  dashboard: "Dashboard and reports",
+  lowstock: "Low stock and AI",
+  warehouses: "Warehouses and expiry",
+  help: "Help and the mobile app"
+};
+const chapters = marks.filter((m) => CHAPTERS[m.id]).map((m) => ({ start: m.id === "intro" ? 0 : Math.max(0, Math.round((m.t - 0.3) * 10) / 10), title: CHAPTERS[m.id] }));
+fs.writeFileSync(
+  path.join(ROOT, "src", "components", "landing", "guide-chapters.ts"),
+  `// Written by scripts/video/build-guide.mjs from the recording: the start of\n// each part of public/videos/stocksathi-guide.mp4, in seconds.\nexport const GUIDE_CHAPTERS: { start: number; title: string }[] = ${JSON.stringify(chapters, null, 2).replace(/"(start|title)"/g, "$1")};\nexport const GUIDE_MINUTES = ${Math.round(duration / 60)};\n`
+);
 
 for (const f of [web, burned]) console.log(path.relative(ROOT, f), (fs.statSync(f).size / 1e6).toFixed(1), "MB");
 console.log("duration", duration.toFixed(1), "s;", cues.length, "cues");

@@ -49,16 +49,19 @@ export async function apiLogin(email, password) {
   return (await res.json()).token;
 }
 
-/** Wakes the Render backend (free plan sleeps after 15 minutes). */
+/** Wakes the Render web site and backend (the free plan sleeps after 15 minutes). */
 export async function wakeBackend() {
-  for (let i = 0; i < 20; i++) {
-    try {
-      const res = await fetch(API + "/api/health", { signal: AbortSignal.timeout(60000) });
-      if (res.status < 500) return;
-    } catch {}
-    await sleep(5000);
+  for (const url of [WEB + "/login", API + "/api/health"]) {
+    let ok = false;
+    for (let i = 0; i < 20 && !ok; i++) {
+      try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(60000) });
+        ok = res.status < 500;
+      } catch {}
+      if (!ok) await sleep(5000);
+    }
+    if (!ok) throw new Error(url + " did not wake up");
   }
-  throw new Error("backend did not wake up");
 }
 
 export function loadTiming(video) {
@@ -72,7 +75,9 @@ export function loadTiming(video) {
  * With `dry`, no frames are kept; a screenshot is taken after each beat instead.
  */
 export async function studio({ video, width = 1536, height = 864, scale = 1.25, mobile = false, dry = false, from = null, clip = "main", lang = "en", theme = "light" }) {
-  const out = path.join(ROOT, "video-build", video, clip);
+  // Record into a temporary folder: a failed run never replaces a good recording.
+  const final = path.join(ROOT, "video-build", video, clip);
+  const out = final + ".tmp";
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(path.join(out, "frames"), { recursive: true });
   const timing = loadTiming(video);
@@ -139,6 +144,13 @@ export async function studio({ video, width = 1536, height = 864, scale = 1.25, 
     fs.writeFileSync(path.join(out, "marks.json"), JSON.stringify(marks, null, 1));
     await browser.close();
     if (problems.length) console.warn("Problems seen:\n" + problems.join("\n"));
+    if (problems.some((p) => /^4\d\d /.test(p) || p.startsWith("pageerror")) && !process.env.KEEP_ANYWAY) {
+      console.error(`Not keeping this run (see problems above); it stays in ${out}. Set KEEP_ANYWAY=1 to keep it.`);
+      process.exitCode = 1;
+    } else {
+      fs.rmSync(final, { recursive: true, force: true });
+      fs.renameSync(out, final);
+    }
     return { frames: frames.length, duration: end - t0 };
   }
 
@@ -208,7 +220,8 @@ export async function studio({ video, width = 1536, height = 864, scale = 1.25, 
           const step = (t) => {
             const k = Math.min(1, (t - t0) / ms);
             el.scrollTop = y0 + dy * (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
-            k < 1 ? requestAnimationFrame(step) : done();
+            if (k < 1) requestAnimationFrame(step);
+            else done();
           };
           requestAnimationFrame(step);
         }),

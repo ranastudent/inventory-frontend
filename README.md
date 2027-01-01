@@ -5,6 +5,13 @@ Frontend for the StockSathi inventory management system.
 - **Stack:** Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
 - **Backend repo:** `inventory-backend` (Express + Prisma + Neon Postgres)
 - **Hosting:** Render web service (Singapore)
+- **Live:** https://stocksathi-web.onrender.com
+
+[![Watch the 4-minute guide: from the first login to selling, dues, reports and AI](public/videos/stocksathi-guide-poster.jpg)](https://stocksathi-web.onrender.com/#guide)
+
+The picture opens the video guide on the home page (English voice, English and Bangla captions).
+Both videos, the LinkedIn post and how to regenerate them: [docs/VIDEO.md](docs/VIDEO.md),
+[docs/LINKEDIN-POST.md](docs/LINKEDIN-POST.md). Downloads: [release `video-v1`](https://github.com/ranastudent/inventory-frontend/releases/tag/video-v1).
 
 ## Local setup
 ```bash
