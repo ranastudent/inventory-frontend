@@ -47,3 +47,12 @@ Do **not** add a cron job or uptime monitor that pings the services all day to k
 awake. Free instance hours are limited to **750 per workspace per month**; two services kept
 awake 24/7 need about 1,490 hours, so the quota would run out mid-month and Render would
 suspend the services until the next month. The only cure for cold starts is a paid instance.
+
+## Screenshots (live site, `/health` forced to 503 in Playwright, then let through)
+
+| | |
+|---|---|
+| ![](screenshots/coldstart-waking-bn-light-desktop.png) | ![](screenshots/coldstart-waking-en-dark-desktop.png) |
+| ![](screenshots/coldstart-login-waiting-bn-light-desktop.png) | ![](screenshots/coldstart-ready-en-dark-desktop.png) |
+| ![](screenshots/coldstart-dashboard-waking-bn-light.png) | ![](screenshots/coldstart-dashboard-ready-bn-light.png) |
+| ![](screenshots/coldstart-waking-bn-dark-mobile.png) | ![](screenshots/coldstart-waking-en-light-mobile.png) |
