@@ -95,7 +95,7 @@ The Android app shows the live site, so it gets the button without a new APK.
 on Render (`stocksathi-web` → Environment). The backend also has `GOOGLE_CLIENT_ID` and answers
 `GET /api/auth/config` with `googleEnabled: true`. The client ID is public, not a secret.
 
-- [ ] **Try it once yourself:** open https://stocksathi-web.onrender.com/login, tap **Continue with Google**
+- [x] **Tried by the owner on 2027-01-01: it works.** Kept for reference: open https://stocksathi-web.onrender.com/login, tap **Continue with Google**
   and pick your Google account. An automated test cannot log in to a real Google account, so this has to be
   done by a person. Google changes can take from a few minutes to a few hours to reach everyone.
 - If the Google window says `origin_mismatch` or "The given origin is not allowed": Google Cloud Console →
