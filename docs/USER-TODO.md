@@ -87,3 +87,21 @@ agent (https://ai-support-agent-web.onrender.com), which answers from the StockS
 The widget key is public (anyone can see it in a website's HTML), so it is not a secret; still, set it
 only on Render, not in the repository. To turn the button off again, delete either variable and redeploy.
 The Android app shows the live site, so it gets the button without a new APK.
+
+## 6. Sign in with Google
+
+**Done:** Google Cloud project "StockSathi" with a published consent screen and a Web OAuth client
+(authorized JavaScript origin `https://stocksathi-web.onrender.com`), and `NEXT_PUBLIC_GOOGLE_CLIENT_ID`
+on Render (`stocksathi-web` → Environment). The backend also has `GOOGLE_CLIENT_ID` and answers
+`GET /api/auth/config` with `googleEnabled: true`. The client ID is public, not a secret.
+
+- [ ] **Try it once yourself:** open https://stocksathi-web.onrender.com/login, tap **Continue with Google**
+  and pick your Google account. An automated test cannot log in to a real Google account, so this has to be
+  done by a person. Google changes can take from a few minutes to a few hours to reach everyone.
+- If the Google window says `origin_mismatch` or "The given origin is not allowed": Google Cloud Console →
+  APIs & Services → Credentials → the Web client → **Authorized JavaScript origins** must contain exactly
+  `https://stocksathi-web.onrender.com` (no trailing slash). Add a custom domain there too if you add one.
+- If you change the client ID, change it in both places (frontend `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, which needs a
+  redeploy because it is built in, and backend `GOOGLE_CLIENT_ID`).
+- To switch the button off, remove `GOOGLE_CLIENT_ID` on the backend: the frontend then hides it.
+

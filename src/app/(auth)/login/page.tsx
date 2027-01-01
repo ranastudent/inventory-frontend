@@ -7,16 +7,18 @@ import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { errorMessage } from "@/lib/hooks";
 import { Alert, Button, Input } from "@/components/ui";
+import { PasswordInput } from "@/components/PasswordInput";
+import { GoogleAuth, TwoFactorStep } from "@/components/GoogleSignIn";
+import { ApiError } from "@/lib/api";
 import { useSendWhenAwake, WaitingForServer } from "@/components/BackendStatus";
 
 export default function LoginPage() {
-  const { login, loginWithCode, startDemo } = useAuth();
+  const { login, startDemo } = useAuth();
   const router = useRouter();
   const t = useT();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [challenge, setChallenge] = useState<string | null>(null);
-  const [code, setCode] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState<"" | "general" | "pharmacy">("");
@@ -27,16 +29,13 @@ export default function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      if (challenge) {
-        await run(() => loginWithCode(challenge, code));
-        router.replace("/dashboard");
-      } else {
-        const res = await run(() => login(email, password));
-        if (res.ok) router.replace("/dashboard");
-        else setChallenge(res.challengeToken);
-      }
+      const res = await run(() => login(email, password));
+      if (res.ok) router.replace("/dashboard");
+      else setChallenge(res.challengeToken);
     } catch (err) {
-      setError(errorMessage(err) || t("Login failed"));
+      if (err instanceof ApiError && (err.details as { googleOnly?: boolean } | undefined)?.googleOnly)
+        setError(t("This account signs in with Google. Tap \"Continue with Google\" above."));
+      else setError(errorMessage(err) || t("Login failed"));
     } finally {
       setLoading(false);
     }
@@ -55,40 +54,14 @@ export default function LoginPage() {
     }
   }
 
-  if (challenge)
-    return (
-      <form onSubmit={onSubmit} method="post" className="space-y-4">
-        <h2 className="text-lg font-semibold">{t("Two-step login")}</h2>
-        <p className="text-sm text-slate-500">{t("Enter the 6-digit code from your authenticator app, or one of your recovery codes.")}</p>
-        {error && <Alert>{error}</Alert>}
-        <Input
-          label={t("Code")}
-          name="code"
-          required
-          autoFocus
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          className="text-center text-lg tracking-[0.4em]"
-        />
-        <Button type="submit" loading={loading} className="w-full">
-          {waiting ? t("Waiting for the server to wake up…") : t("Verify and login")}
-        </Button>
-        {waiting && <WaitingForServer />}
-        <button type="button" onClick={() => (setChallenge(null), setCode(""))} className="w-full text-center text-sm text-slate-500 hover:underline">
-          {t("Back")}
-        </button>
-      </form>
-    );
+  if (challenge) return <TwoFactorStep challengeToken={challenge} onBack={() => setChallenge(null)} />;
 
   return (
-    <div className="space-y-5">
+    <GoogleAuth title={<h2 className="text-lg font-semibold">{t("Login")}</h2>}>
       <form onSubmit={onSubmit} method="post" className="space-y-4">
-        <h2 className="text-lg font-semibold">{t("Login")}</h2>
         {error && <Alert>{error}</Alert>}
         <Input label={t("Email")} name="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" />
-        <Input label={t("Password")} name="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+        <PasswordInput label={t("Password")} name="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
         <Button type="submit" loading={loading} className="w-full">
           {waiting ? t("Waiting for the server to wake up…") : t("Login")}
         </Button>
@@ -116,6 +89,6 @@ export default function LoginPage() {
           ▶ {t("How to use – watch the video")}
         </Link>
       </p>
-    </div>
+    </GoogleAuth>
   );
 }
