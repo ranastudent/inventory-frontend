@@ -24,13 +24,13 @@ What it does:
 Tech stack: Next.js 16 + React 19 + Tailwind CSS on the frontend; Node.js, Express, Prisma and PostgreSQL (Neon) on the backend; Gemini AI; Playwright, Vitest and GitHub Actions CI; deployed on Render.
 
 Try the demo shop in one click (no sign-up), or watch the 4-minute guide:
-👉 https://stocksathi-web.onrender.com
+👉 https://stocksathi.onrender.com
 
 Code:
 Frontend: https://github.com/ranastudent/inventory-frontend
 Backend: https://github.com/ranastudent/inventory-backend
 
-(It runs on a free server, so the first load can take about a minute while it wakes up.)
+(The home page opens instantly; the app runs on a free server, so logging in the first time can take about a minute while it wakes up.)
 
 I'd love your feedback, especially from shop owners and anyone building for Bangladesh. 🙏
 
@@ -56,13 +56,13 @@ I'd love your feedback, especially from shop owners and anyone building for Bang
 প্রযুক্তি: ফ্রন্টএন্ডে Next.js 16, React 19, Tailwind CSS; ব্যাকএন্ডে Node.js, Express, Prisma, PostgreSQL (Neon); Gemini AI; Playwright, Vitest আর GitHub Actions CI; Render-এ ডিপ্লয় করা।
 
 এক ক্লিকে ডেমো শপ চালিয়ে দেখুন (সাইন-আপ লাগবে না), অথবা ৪ মিনিটের গাইড ভিডিও দেখুন:
-👉 https://stocksathi-web.onrender.com
+👉 https://stocksathi.onrender.com
 
 কোড:
 ফ্রন্টএন্ড: https://github.com/ranastudent/inventory-frontend
 ব্যাকএন্ড: https://github.com/ranastudent/inventory-backend
 
-(ফ্রি সার্ভারে চলে, তাই প্রথমবার খুলতে এক মিনিটের মতো সময় লাগতে পারে।)
+(হোম পেজ সঙ্গে সঙ্গে খোলে; অ্যাপটি ফ্রি সার্ভারে চলে, তাই প্রথমবার লগইন করতে এক মিনিটের মতো সময় লাগতে পারে।)
 
 আপনার মতামত জানালে খুব খুশি হব, বিশেষ করে দোকান মালিক আর যাঁরা বাংলাদেশের জন্য কিছু বানাচ্ছেন। 🙏
 

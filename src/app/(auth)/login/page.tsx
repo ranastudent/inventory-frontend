@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/lib/auth";
 import { useT } from "@/lib/i18n";
 import { errorMessage } from "@/lib/hooks";
@@ -53,6 +53,18 @@ export default function LoginPage() {
       setDemoLoading("");
     }
   }
+
+  // The home site (landing/) links to /login?demo=general or ?demo=pharmacy for "Try the demo shop".
+  const autoDemo = useRef(false);
+  useEffect(() => {
+    if (autoDemo.current) return;
+    autoDemo.current = true;
+    const type = new URLSearchParams(window.location.search).get("demo");
+    if (type === "general" || type === "pharmacy") {
+      window.history.replaceState(null, "", "/login");
+      void demo(type);
+    }
+  }, []);
 
   if (challenge) return <TwoFactorStep challengeToken={challenge} onBack={() => setChallenge(null)} />;
 

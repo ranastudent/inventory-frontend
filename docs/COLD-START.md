@@ -41,6 +41,10 @@ The frontend is also a free Render web service. When *it* is asleep, the first v
 downloaded, so we cannot change or translate that screen. Once the frontend is up, the
 backend handling above takes over.
 
+**Fix:** the public live link is now the always-on home site (a Render Static Site, `landing/`),
+which never sleeps, wakes both servers while the visitor reads, and shows our own countdown
+with Sathi if they click Login or the demo too early. See [HOME-SITE.md](HOME-SITE.md).
+
 ## No keep-alive pinger, on purpose
 
 Do **not** add a cron job or uptime monitor that pings the services all day to keep them

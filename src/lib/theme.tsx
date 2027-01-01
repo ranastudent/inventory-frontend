@@ -29,9 +29,10 @@ export function applyTheme(resolved: ResolvedTheme, pref: ThemePref) {
 
 /**
  * Runs in <head> before the first paint (see layout.tsx), so a saved dark theme or Bangla
- * never flashes light / English first. Keep it tiny and dependency-free.
+ * never flashes light / English first. ?theme= and ?lang= in the URL (sent by the home site,
+ * landing/) are saved first, so the visitor's choice carries over. Keep it tiny and dependency-free.
  */
-export const preferenceScript = `(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem("${THEME_KEY}");if(t!=="light"&&t!=="dark")t="system";var k=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);d.classList.toggle("dark",k);d.dataset.theme=k?"dark":"light";d.dataset.themePref=t;d.style.colorScheme=k?"dark":"light";var l=s.getItem("${LANG_KEY}");if(l==="bn"||l==="en")d.lang=l}catch(e){}})()`;
+export const preferenceScript = `(function(){try{var d=document.documentElement,s=localStorage,q=new URLSearchParams(location.search),a=q.get("theme"),b=q.get("lang");if(a==="light"||a==="dark"||a==="system")s.setItem("${THEME_KEY}",a);if(b==="bn"||b==="en")s.setItem("${LANG_KEY}",b);var t=s.getItem("${THEME_KEY}");if(t!=="light"&&t!=="dark")t="system";var k=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);d.classList.toggle("dark",k);d.dataset.theme=k?"dark":"light";d.dataset.themePref=t;d.style.colorScheme=k?"dark":"light";var l=s.getItem("${LANG_KEY}");if(l==="bn"||l==="en")d.lang=l}catch(e){}})()`;
 
 interface ThemeState {
   theme: ThemePref;

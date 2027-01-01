@@ -54,6 +54,16 @@ describe("theme", () => {
     expect(document.documentElement.lang).toBe("bn");
   });
 
+  it("the inline script saves ?theme= and ?lang= sent by the home site", () => {
+    window.history.replaceState(null, "", "/login?lang=bn&theme=dark");
+    new Function(preferenceScript)();
+    window.history.replaceState(null, "", "/");
+    expect(localStorage.getItem(THEME_KEY)).toBe("dark");
+    expect(localStorage.getItem("inv_lang")).toBe("bn");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+    expect(document.documentElement.lang).toBe("bn");
+  });
+
   it("the inline script follows the device when nothing is saved", () => {
     systemDark = true;
     new Function(preferenceScript)();

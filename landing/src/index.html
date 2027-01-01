@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>StockSathi – Free inventory, POS and due management for shops in Bangladesh</title>
+  <meta name="description" content="Stock, sales, purchases and customer dues (baki) in one simple app, in Bangla and English. Barcode POS, reports, free Gemini AI, PWA and Android app. Watch the 4-minute guide." />
+  <link rel="canonical" href="%SITE_URL%/" />
+  <meta name="theme-color" content="#059669" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0b1d1f" media="(prefers-color-scheme: dark)" />
+  <meta name="color-scheme" content="light dark" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="StockSathi" />
+  <meta property="og:url" content="%SITE_URL%/" />
+  <meta property="og:title" content="StockSathi – inventory and POS for shops in Bangladesh" />
+  <meta property="og:description" content="Stock, sales, purchases and dues in one simple app, in Bangla and English. Watch the 4-minute guide." />
+  <meta property="og:image" content="%SITE_URL%/videos/stocksathi-guide-poster.jpg" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="720" />
+  <meta property="og:image:alt" content="How to use StockSathi" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:locale:alternate" content="bn_BD" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="%SITE_URL%/videos/stocksathi-guide-poster.jpg" />
+  <link rel="preconnect" href="https://stocksathi-web.onrender.com" crossorigin />
+  <link rel="stylesheet" href="/styles.css" />
+  <!-- Applies the saved theme and language before the first paint (same keys as the app). -->
+  <script>(function(){try{var d=document.documentElement,s=localStorage,t=s.getItem("inv_theme");if(t!=="light"&&t!=="dark")t="system";var k=t==="dark"||(t==="system"&&matchMedia("(prefers-color-scheme: dark)").matches);d.classList.toggle("dark",k);d.dataset.themePref=t;d.style.colorScheme=k?"dark":"light";var l=s.getItem("inv_lang");if(l!=="bn"&&l!=="en")l=/^bn\b/i.test(navigator.language||"")?"bn":"en";d.lang=l}catch(e){}})()</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "StockSathi",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web, Android",
+        "url": "%SITE_URL%/",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "BDT" },
+        "inLanguage": ["bn", "en"],
+        "description": "Inventory, POS and due (baki) app for grocery shops, pharmacies and small businesses in Bangladesh."
+      },
+      {
+        "@type": "VideoObject",
+        "name": "StockSathi video guide",
+        "description": "From the first login to the daily work: products, purchases, selling, dues, reports and AI. English voice with English and Bangla captions.",
+        "thumbnailUrl": "%SITE_URL%/videos/stocksathi-guide-poster.jpg",
+        "contentUrl": "%SITE_URL%/videos/stocksathi-guide.mp4",
+        "uploadDate": "2027-01-01",
+        "duration": "PT3M57S"
+      }
+    ]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="Skip to content">Skip to content</a>
+  <div class="glows" aria-hidden="true"><div class="glow glow-1"></div><div class="glow glow-2"></div></div>
+
+  <header class="top glass">
+    <div class="wrap top-row">
+      <a href="/" class="brand" aria-label="StockSathi">
+        <img src="/icons/icon-96.png" alt="" width="36" height="36" />
+        <span class="text-gradient">StockSathi</span>
+      </a>
+      <nav class="top-nav" data-i18n-attr="aria-label:Page sections" aria-label="Page sections">
+        <a href="#guide" data-i18n="Video guide">Video guide</a>
+        <a href="#features" data-i18n="Features">Features</a>
+        <a href="#tech" data-i18n="Tech">Tech</a>
+        <a href="#app" data-i18n="Get the app">Get the app</a>
+      </nav>
+      <div class="top-tools">
+        <div class="seg" role="group" id="theme-toggle" data-i18n-attr="aria-label:Theme" aria-label="Theme">
+          <button type="button" data-theme="light" data-i18n-attr="aria-label:Light;title:Light" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+          <button type="button" data-theme="dark" data-i18n-attr="aria-label:Dark;title:Dark" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+          <button type="button" data-theme="system" data-i18n-attr="aria-label:System;title:System" aria-label="System" title="System"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
+        </div>
+        <div class="seg seg-text" role="group" id="lang-toggle" aria-label="Language / ভাষা">
+          <button type="button" data-lang="bn" lang="bn" aria-label="বাংলায় দেখুন" title="বাংলায় দেখুন">বাংলা</button>
+          <button type="button" data-lang="en" lang="en" aria-label="Switch to English" title="Switch to English">EN</button>
+        </div>
+        <a class="top-login" href="https://stocksathi-web.onrender.com/login" data-go="login" data-i18n="Login">Login</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="wrap hero">
+      <div class="hero-text enter">
+        <p class="pill">🇧🇩 <span data-i18n="Free for shops in Bangladesh">Free for shops in Bangladesh</span></p>
+        <h1><span data-i18n="Your shop's stock, sales and dues,">Your shop's stock, sales and dues,</span> <span class="text-gradient" data-i18n="in one simple app.">in one simple app.</span></h1>
+        <p class="lead" data-i18n="StockSathi is an inventory, POS and due (baki) app for grocery shops, pharmacies and small businesses. In Bangla and English, on your computer or phone.">StockSathi is an inventory, POS and due (baki) app for grocery shops, pharmacies and small businesses. In Bangla and English, on your computer or phone.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://stocksathi-web.onrender.com/register" data-go="register" data-i18n="Create free account">Create free account</a>
+          <a class="btn btn-secondary" href="https://stocksathi-web.onrender.com/login?demo=general" data-go="demo">🏪 <span data-i18n="Try the demo shop">Try the demo shop</span></a>
+          <a class="btn btn-link" href="https://stocksathi-web.onrender.com/login" data-go="login"><span data-i18n="Login">Login</span> →</a>
+        </div>
+        <p class="hint">
+          <span data-i18n="The demo shop has sample data and is deleted after 24 hours. No card, no setup.">The demo shop has sample data and is deleted after 24 hours. No card, no setup.</span>
+          <a href="#guide">▶ <span data-i18n="How to use – watch the video">How to use – watch the video</span></a>
+        </p>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <div class="card hero-card">
+          <div class="mascot" data-mood="wave" data-size="150"></div>
+          <p class="hero-card-title" data-i18n="Hi, I'm Sathi!">Hi, I'm Sathi!</p>
+          <p class="muted small" data-i18n="I'll help you keep every taka in order.">I'll help you keep every taka in order.</p>
+        </div>
+        <div class="card float float-1">
+          <p class="tiny-label" data-i18n="Today's sales">Today's sales</p>
+          <p class="stat stat-good">৳12,450</p>
+        </div>
+        <div class="card float float-2">
+          <p class="tiny-label" data-i18n="Customer due">Customer due</p>
+          <p class="stat stat-due">৳3,200</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="guide" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow" data-i18n="Video guide">Video guide</p>
+          <h2 data-i18n="See how it works in {n} minutes" data-i18n-n="4">See how it works in 4 minutes</h2>
+          <p class="muted" data-i18n="From the first login to the daily work: products, purchases, selling, dues, reports and AI. English voice, with English and Bangla captions (CC button).">From the first login to the daily work: products, purchases, selling, dues, reports and AI. English voice, with English and Bangla captions (CC button).</p>
+        </div>
+        <div class="guide">
+          <div class="card video-card">
+            <div class="video-box">
+              <video id="guide-video" controls playsinline preload="none" width="1280" height="720" data-poster="/videos/stocksathi-guide-poster.jpg" data-i18n-attr="aria-label:StockSathi video guide" aria-label="StockSathi video guide">
+                <source data-src="/videos/stocksathi-guide.mp4" type="video/mp4" />
+                <track kind="captions" src="/videos/stocksathi-guide.en.vtt" srclang="en" label="English" default />
+                <track kind="captions" src="/videos/stocksathi-guide.bn.vtt" srclang="bn" label="বাংলা" />
+              </video>
+            </div>
+          </div>
+          <nav class="card chapters" data-i18n-attr="aria-label:Parts of the video" aria-label="Parts of the video">
+            <p class="tiny-label" data-i18n="Jump to a part">Jump to a part</p>
+            <ol id="chapters"></ol>
+          </nav>
+        </div>
+        <p class="muted tiny" data-i18n="Recorded on the live site with a demo shop: all names and numbers are invented. The voice is made by a computer.">Recorded on the live site with a demo shop: all names and numbers are invented. The voice is made by a computer.</p>
+      </div>
+    </section>
+
+    <section id="features" class="wrap section">
+      <div class="section-head">
+        <p class="eyebrow" data-i18n="Features">Features</p>
+        <h2 data-i18n="Everything a shop needs, nothing it doesn't">Everything a shop needs, nothing it doesn't</h2>
+      </div>
+      <ul class="features" id="features-list"></ul>
+
+      <div class="shots">
+        <figure class="card shot shot-wide">
+          <img src="/img/dashboard.webp" width="1200" height="755" loading="lazy" decoding="async" data-i18n-attr="alt:Dashboard in dark mode, in Bangla" alt="Dashboard in dark mode, in Bangla" />
+          <figcaption data-i18n="Dashboard">Dashboard</figcaption>
+        </figure>
+        <figure class="card shot shot-wide">
+          <img src="/img/reports.webp" width="1200" height="755" loading="lazy" decoding="async" data-i18n-attr="alt:Reports with charts" alt="Reports with charts" />
+          <figcaption data-i18n="Reports">Reports</figcaption>
+        </figure>
+        <figure class="card shot shot-phone">
+          <img src="/img/pos-mobile.webp" width="390" height="844" loading="lazy" decoding="async" data-i18n-attr="alt:POS on a phone" alt="POS on a phone" />
+          <figcaption data-i18n="POS on a phone">POS on a phone</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="tech" class="band">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="eyebrow" data-i18n="Built with">Built with</p>
+          <h2 data-i18n="The tech behind StockSathi">The tech behind StockSathi</h2>
+          <p class="muted" data-i18n="Modern, free tools. Every push is tested by GitHub Actions before Render deploys it.">Modern, free tools. Every push is tested by GitHub Actions before Render deploys it.</p>
+        </div>
+        <ul class="tech" id="tech-list"></ul>
+        <div class="repos">
+          <a class="card repo" href="https://github.com/ranastudent/inventory-frontend" target="_blank" rel="noopener noreferrer">
+            <span class="repo-icon" aria-hidden="true">⌘</span>
+            <span><strong data-i18n="Web app (frontend)">Web app (frontend)</strong><br /><span class="muted small">ranastudent/inventory-frontend</span></span>
+          </a>
+          <a class="card repo" href="https://github.com/ranastudent/inventory-backend" target="_blank" rel="noopener noreferrer">
+            <span class="repo-icon" aria-hidden="true">⚙</span>
+            <span><strong data-i18n="API (backend)">API (backend)</strong><br /><span class="muted small">ranastudent/inventory-backend</span></span>
+          </a>
+          <a class="card repo" href="https://github.com/ranastudent/inventory-frontend/releases/tag/video-v1" target="_blank" rel="noopener noreferrer">
+            <span class="repo-icon" aria-hidden="true">▶</span>
+            <span><strong data-i18n="Guide video release">Guide video release</strong><br /><span class="muted small">video-v1</span></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="app" class="wrap section">
+      <div class="card app-card">
+        <div>
+          <p class="eyebrow" data-i18n="Get the app">Get the app</p>
+          <h2 data-i18n="Keep your shop in your pocket">Keep your shop in your pocket</h2>
+          <p class="muted" data-i18n="Install StockSathi from the browser (Chrome: menu ⋮ → Install app, iPhone Safari: Share → Add to Home Screen), or download the Android app.">Install StockSathi from the browser (Chrome: menu ⋮ → Install app, iPhone Safari: Share → Add to Home Screen), or download the Android app.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://github.com/ranastudent/inventory-frontend/releases/latest" target="_blank" rel="noopener noreferrer">🤖 <span data-i18n="Download Android app">Download Android app</span></a>
+            <a class="btn btn-secondary" href="https://stocksathi-web.onrender.com/" data-go="app">📲 <span data-i18n="Open the app to install it">Open the app to install it</span></a>
+          </div>
+        </div>
+        <div class="mascot" data-mood="celebrate" data-size="140" data-i18n-attr="data-label:Sathi celebrates" data-label="Sathi celebrates"></div>
+      </div>
+
+      <div class="cta-band bg-brand">
+        <div>
+          <h2 data-i18n="Ready to try it?">Ready to try it?</h2>
+          <p data-i18n="Open the demo shop in one click, or create your free account.">Open the demo shop in one click, or create your free account.</p>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-white" href="https://stocksathi-web.onrender.com/register" data-go="register" data-i18n="Create free account">Create free account</a>
+          <a class="btn btn-ghost" href="https://stocksathi-web.onrender.com/login?demo=general" data-go="demo">🏪 <span data-i18n="Try the demo shop">Try the demo shop</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>© <span id="year">2027</span> StockSathi · <span data-i18n="Made for shops in Bangladesh">Made for shops in Bangladesh</span></p>
+      <nav data-i18n-attr="aria-label:More links" aria-label="More links">
+        <a href="https://stocksathi-web.onrender.com/" data-go="app" data-i18n="Open the app">Open the app</a>
+        <a href="https://stocksathi-web.onrender.com/login" data-go="login" data-i18n="Login">Login</a>
+        <a href="https://stocksathi-web.onrender.com/register" data-go="register" data-i18n="Create free account">Create free account</a>
+        <a href="https://github.com/ranastudent/inventory-frontend/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="Android app">Android app</a>
+        <a href="https://github.com/ranastudent/inventory-frontend" target="_blank" rel="noopener noreferrer">GitHub</a>
+        <a href="https://github.com/ranastudent/inventory-backend" target="_blank" rel="noopener noreferrer">API</a>
+      </nav>
+    </div>
+    <p class="wrap tiny muted foot-note" data-i18n="This home page is always on. The app and its API run on Render's free plan and wake up when you need them.">This home page is always on. The app and its API run on Render's free plan and wake up when you need them.</p>
+  </footer>
+
+  <button type="button" class="status" id="server-status" aria-live="polite" data-state="waking" data-i18n-attr="title:We wake the app and the API in the background, so they are ready when you need them." title="We wake the app and the API in the background, so they are ready when you need them.">
+    <span class="dot" aria-hidden="true"></span><span class="status-text">Server: waking…</span>
+  </button>
+
+  <dialog id="wake" class="wake" aria-labelledby="wake-title" aria-describedby="wake-text">
+    <div class="wake-body">
+      <div class="mascot wake-mascot" id="wake-mascot" data-mood="sleepy" data-size="132"></div>
+      <h2 id="wake-title" data-i18n="The server is waking up">The server is waking up</h2>
+      <p id="wake-text" class="muted" data-i18n="Our server is on Render's free plan and sleeps after 15 minutes without use. It is waking up now, please wait a moment…">Our server is on Render's free plan and sleeps after 15 minutes without use. It is waking up now, please wait a moment…</p>
+      <div class="count" aria-hidden="true"><span id="wake-count">60</span><small data-i18n="sec">sec</small></div>
+      <p class="small" id="wake-left" role="status"></p>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="wake-bar" data-i18n-attr="aria-label:Progress" aria-label="Progress"><span></span></div>
+      <ul class="wake-checks">
+        <li data-check="web"><span class="dot" aria-hidden="true"></span><span data-i18n="Web app">Web app</span> <em></em></li>
+        <li data-check="api"><span class="dot" aria-hidden="true"></span><span data-i18n="API">API</span> <em></em></li>
+      </ul>
+      <p class="tiny muted" id="wake-elapsed"></p>
+      <div class="wake-actions">
+        <a class="btn btn-link" id="wake-go" href="https://stocksathi-web.onrender.com/" data-i18n="Go anyway">Go anyway</a>
+        <button type="button" class="btn btn-secondary" id="wake-cancel" data-i18n="Cancel">Cancel</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="/app.js"></script>
+</body>
+</html>

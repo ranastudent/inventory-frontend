@@ -9,13 +9,13 @@
 
 StockSathi is a multi-tenant inventory, POS and accounting app for small shops and pharmacies in Bangladesh. It works in Bangla and English and runs on a phone, a computer or as an installed Android app.
 
-**[Live app](https://stocksathi-web.onrender.com)** · [Try a demo shop](https://stocksathi-web.onrender.com/login) · [Android APK](https://github.com/ranastudent/inventory-frontend/releases/latest) · [Backend repository](https://github.com/ranastudent/inventory-backend)
+**[Live: home page](https://stocksathi.onrender.com)** · [Open the app](https://stocksathi-web.onrender.com) · [Try a demo shop](https://stocksathi-web.onrender.com/login?demo=general) · [Android APK](https://github.com/ranastudent/inventory-frontend/releases/latest) · [Backend repository](https://github.com/ranastudent/inventory-backend)
 
-[![Watch the 4-minute guide: from the first login to selling, dues, reports and AI](public/videos/stocksathi-guide-poster.jpg)](https://stocksathi-web.onrender.com/#guide)
+[![Watch the 4-minute guide: from the first login to selling, dues, reports and AI](public/videos/stocksathi-guide-poster.jpg)](https://stocksathi.onrender.com/#guide)
 
-The picture opens the video guide on the home page. It has an English voice-over with English and Bangla captions.
+The picture opens the video guide on the always-on home page. It has an English voice-over with English and Bangla captions.
 
-> The demo runs on Render's free plan, which sleeps when idle. The first page can take about a minute, and the app shows a countdown while the server wakes up.
+> The home page is a Render Static Site and opens instantly. The app and API run on Render's free plan, which sleeps when idle: the home page wakes both in the background and shows a countdown if you click Login or the demo before they are ready ([docs/HOME-SITE.md](docs/HOME-SITE.md)).
 
 ## Highlights
 
@@ -102,10 +102,11 @@ Setup steps for the owner: [`docs/USER-TODO.md`](docs/USER-TODO.md) §5.
 See the backend README for the phase roadmap.
 
 ## Live
-- Web app: https://stocksathi-web.onrender.com (installable PWA)
+- Home page (always on): https://stocksathi.onrender.com, built from [`landing/`](landing/), see [docs/HOME-SITE.md](docs/HOME-SITE.md)
+- Open the app: https://stocksathi-web.onrender.com (installable PWA)
 - Android app: GitHub → Releases → `StockSathi-<version>.apk` 
 
-Both services are on Render's free plan and sleep after 15 minutes idle. The app wakes the backend as soon as a page opens and shows a friendly countdown; see [docs/COLD-START.md](docs/COLD-START.md).
+Both app services are on Render's free plan and sleep after 15 minutes idle. The home page wakes them while you read; the app also wakes the backend as soon as a page opens and shows a friendly countdown; see [docs/COLD-START.md](docs/COLD-START.md).
 
 ## What is built (by phase)
 | Phase | Pages / features |
