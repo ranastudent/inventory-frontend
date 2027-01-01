@@ -13,6 +13,15 @@ StockSathi is an online app for shops in Bangladesh to manage stock, sales, purc
 2. Enter your **Email** and **Password** and tap **Login**.
 3. If two-step login is turned on for your account, StockSathi asks for a **Code**: type the 6-digit code from your authenticator app (or one recovery code) and tap **Verify and login**. The **Back** link returns to the email and password form.
 4. To log out, open the menu and tap **Logout** at the bottom of the sidebar, under your name and role.
+5. The eye button at the right of every password box shows the password you typed (**Show password**); tap it again to hide it (**Hide password**). Use it to check for typing mistakes.
+
+## How to sign in or sign up with Google
+The login and **Create an account** pages have a **Continue with Google** button above an "or" line. It works for new and existing users.
+1. Tap **Continue with Google** and choose your Google account in the Google window.
+2. If StockSathi already has an account with the same email, you are logged in and that Google account is linked to it. If two-step login is on, StockSathi then asks for the **Code**.
+3. If the email is new, StockSathi shows **One last step**: choose **Shop / general** or **Pharmacy**, type the **Business name**, and tap **Create account**. You become the owner (OWNER) of the new business.
+4. An account made with Google has no password. To also log in with email and password, open **Security & devices** → **Set a password**.
+If the server is asleep, the sign-in waits for it and continues by itself. If the button is missing, Google sign-in is switched off at the moment: use email and password.
 
 ## How to try the StockSathi demo shop
 The login page has a box "Just looking? Try a demo shop with sample data (deleted after 24 hours)." with two buttons: **Grocery shop demo** and **Pharmacy demo**.
@@ -55,6 +64,12 @@ The Settings page also has cards for **AI features**, **SMS reminders & alerts**
 - **STAFF (স্টাফ):** can sell, add customers, receive customer payments and count stock, but never sees cost prices or profit.
 
 ## FAQ
+**Q: Can I log in to StockSathi with my Google account?**
+A: Yes. Tap **Continue with Google** on the login page and choose your Google account. A new email gets one extra step to name the shop and choose Shop / general or Pharmacy. Google changes can take a while to reach every device; if the Google window shows an error, try again later or use email and password.
+
+**Q: I signed up with Google and the login page says "This account signs in with Google". What do I do?**
+A: That account has no password yet. Tap **Continue with Google**, or set a password in **Security & devices** → **Set a password** to also log in with email.
+
 **Q: How do I open a new StockSathi account for my shop?**
 A: To open a StockSathi account, go to https://stocksathi-web.onrender.com, tap **Create an account**, choose Shop / general or Pharmacy, fill in business name, your name, email and a password of at least 8 characters, then tap **Create account**.
 

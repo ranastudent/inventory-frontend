@@ -1148,7 +1148,7 @@ export const bn: Record<string, string> = {
   "Dashboard and reports": "ড্যাশবোর্ড আর রিপোর্ট",
   "Low stock and AI": "কম স্টক আর AI",
   "Warehouses and expiry": "ওয়্যারহাউস আর মেয়াদ",
-  "Help and the mobile app": "সাহায্য আর মোবাইল অ্যাপ"
+  "Help and the mobile app": "সাহায্য আর মোবাইল অ্যাপ",
   // Password toggle & Google sign-in
   "Show password": "পাসওয়ার্ড দেখুন",
   "Hide password": "পাসওয়ার্ড লুকান",
@@ -1164,6 +1164,7 @@ export const bn: Record<string, string> = {
   "Google account linked": "Google অ্যাকাউন্ট যুক্ত আছে",
   "You can log in with the \"Continue with Google\" button.": "\"Google দিয়ে চালিয়ে যান\" বাটনে চাপ দিয়ে লগইন করতে পারবেন।",
   "Set a password": "পাসওয়ার্ড সেট করুন",
+  "This account signs in with Google. Tap \"Continue with Google\" above.": "এই অ্যাকাউন্টে Google দিয়ে লগইন হয়। ওপরের \"Google দিয়ে চালিয়ে যান\" বাটনে চাপ দিন।",
   "Your account signs in with Google. Set a password to also log in with email.": "আপনার অ্যাকাউন্টে Google দিয়ে লগইন হয়। ইমেইল দিয়েও লগইন করতে চাইলে একটি পাসওয়ার্ড সেট করুন।",
   "Password set. You can now also log in with email and password.": "পাসওয়ার্ড সেট হয়েছে। এখন ইমেইল ও পাসওয়ার্ড দিয়েও লগইন করতে পারবেন।",
 };

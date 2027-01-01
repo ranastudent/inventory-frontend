@@ -7,6 +7,7 @@ import { errorMessage, useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import type { AppUser } from "@/lib/types";
 import { Alert, Badge, Button, Card, ErrorBox, Input, Modal, PageHeader, Select, Spinner, Table, Td } from "@/components/ui";
+import { PasswordInput } from "@/components/PasswordInput";
 import { useAction } from "@/components/kit";
 
 type UsersResponse = AppUser[] | { items: AppUser[] };
@@ -57,10 +58,9 @@ function UserForm({ user, onDone, onCancel }: { user?: AppUser | null; onDone: (
         <option value="MANAGER">{t("MANAGER")}</option>
         <option value="STAFF">{t("STAFF")}</option>
       </Select>
-      <Input
+      <PasswordInput
         label={user ? t("New password (optional)") : t("Password")}
         name="password"
-        type="password"
         minLength={8}
         required={!user}
         value={f.password}

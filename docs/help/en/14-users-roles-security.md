@@ -37,6 +37,10 @@ After 5 wrong codes, login is blocked for a while (about 15 minutes); wait and t
 3. Tap **Change password**. StockSathi says "Password changed. Other devices were logged out."
 In a demo shop, two-step login and password change are switched off.
 
+## Google account and setting a password
+- When you have logged in with Google at least once, **Security & devices** shows a **Google account** card with "Google account linked".
+- An account created with Google has no password: the card is called **Set a password** and asks only for **New password** and **Confirm new password**. After **Set a password**, you can log in with email and password too. Turning off two-step login then needs only the **Code**.
+
 ## How to read alerts (owner and manager)
 **Alerts** ("Unusual activity and expiry warnings") shows warnings such as:
 - SALE_BELOW_COST — a product was sold below its cost price.

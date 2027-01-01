@@ -7,6 +7,7 @@ import { useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { SecretBox, useAction } from "@/components/kit";
 import { Alert, Badge, Button, Card, ErrorBox, Input, PageHeader, Spinner, Table, Td } from "@/components/ui";
+import { PasswordInput } from "@/components/PasswordInput";
 
 interface Session {
   id: string;
@@ -19,6 +20,8 @@ interface Session {
 
 function TwoFactor() {
   const { t } = useI18n();
+  const { user } = useAuth();
+  const noPassword = user?.hasPassword === false;
   const { data, error, reload } = useApi<{ enabled: boolean; recoveryCodesLeft: number; setupPending?: boolean }>("/api/auth/2fa");
   const [setup, setSetup] = useState<{ secret: string; otpauthUri: string } | null>(null);
   const [code, setCode] = useState("");
@@ -75,7 +78,7 @@ function TwoFactor() {
             className="grid gap-2 sm:grid-cols-3 sm:items-end"
             onSubmit={async (e) => {
               e.preventDefault();
-              const r = await run("disable", () => api("/api/auth/2fa/disable", { body: { password, code } }), t("Two-step login is off"));
+              const r = await run("disable", () => api("/api/auth/2fa/disable", { body: noPassword ? { code } : { password, code } }), t("Two-step login is off"));
               if (r) {
                 setPassword("");
                 setCode("");
@@ -83,7 +86,7 @@ function TwoFactor() {
               }
             }}
           >
-            <Input label={t("Password")} type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+            {!noPassword && <PasswordInput label={t("Password")} required value={password} onChange={(e) => setPassword(e.target.value)} />}
             <Input label={t("Code")} inputMode="numeric" required value={code} onChange={(e) => setCode(e.target.value)} />
             <div className="flex gap-2">
               <Button type="submit" variant="danger" loading={busy === "disable"}>
@@ -149,29 +152,56 @@ function Sessions() {
   );
 }
 
+function GoogleAccount() {
+  const { t } = useI18n();
+  const { user } = useAuth();
+  if (!user?.googleLinked) return null;
+  return (
+    <Card title={t("Google account")}>
+      <p className="flex flex-wrap items-center gap-2 text-sm">
+        <Badge tone="emerald">✓ {t("Google account linked")}</Badge>
+        <span className="text-slate-600">{t("You can log in with the \"Continue with Google\" button.")}</span>
+      </p>
+    </Card>
+  );
+}
+
 function ChangePassword() {
   const { t } = useI18n();
+  const { user, refresh } = useAuth();
+  const setting = user?.hasPassword === false;
   const [f, setF] = useState({ currentPassword: "", newPassword: "", confirm: "" });
   const [err, setErr] = useState("");
   const { run, busy } = useAction();
   return (
-    <Card title={t("Change password")}>
+    <Card title={setting ? t("Set a password") : t("Change password")}>
       <form
         className="max-w-md space-y-3"
         onSubmit={async (e) => {
           e.preventDefault();
           setErr("");
           if (f.newPassword !== f.confirm) return setErr(t("The two new passwords do not match"));
-          const r = await run("pw", () => api("/api/auth/change-password", { body: { currentPassword: f.currentPassword, newPassword: f.newPassword } }), t("Password changed. Other devices were logged out."));
-          if (r) setF({ currentPassword: "", newPassword: "", confirm: "" });
+          const body = setting ? { newPassword: f.newPassword } : { currentPassword: f.currentPassword, newPassword: f.newPassword };
+          const r = await run(
+            "pw",
+            () => api("/api/auth/change-password", { body }),
+            setting ? t("Password set. You can now also log in with email and password.") : t("Password changed. Other devices were logged out.")
+          );
+          if (r) {
+            setF({ currentPassword: "", newPassword: "", confirm: "" });
+            if (setting) refresh();
+          }
         }}
       >
+        {setting && <p className="text-sm text-slate-600">{t("Your account signs in with Google. Set a password to also log in with email.")}</p>}
         {err && <Alert>{err}</Alert>}
-        <Input label={t("Current password")} type="password" autoComplete="current-password" required value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} />
-        <Input label={t("New password")} type="password" autoComplete="new-password" minLength={8} required value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} hint={t("At least 8 characters")} />
-        <Input label={t("Confirm new password")} type="password" autoComplete="new-password" minLength={8} required value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} />
+        {!setting && (
+          <PasswordInput label={t("Current password")} autoComplete="current-password" required value={f.currentPassword} onChange={(e) => setF({ ...f, currentPassword: e.target.value })} />
+        )}
+        <PasswordInput label={t("New password")} autoComplete="new-password" minLength={8} required value={f.newPassword} onChange={(e) => setF({ ...f, newPassword: e.target.value })} hint={t("At least 8 characters")} />
+        <PasswordInput label={t("Confirm new password")} autoComplete="new-password" minLength={8} required value={f.confirm} onChange={(e) => setF({ ...f, confirm: e.target.value })} />
         <Button type="submit" loading={busy === "pw"}>
-          {t("Change password")}
+          {setting ? t("Set a password") : t("Change password")}
         </Button>
       </form>
     </Card>
@@ -188,6 +218,7 @@ export default function SecurityPage() {
       <div className="stagger space-y-4">
         <TwoFactor />
         <Sessions />
+        <GoogleAccount />
         <ChangePassword />
       </div>
     </div>

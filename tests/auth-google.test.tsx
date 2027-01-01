@@ -201,3 +201,28 @@ describe("GoogleAuth", () => {
     expect(localStorage.getItem("inv_token")).toBeNull();
   });
 });
+
+describe("Login page", () => {
+  it("uses the password toggle and explains Google-only accounts", async () => {
+    const { default: LoginPage } = await import("@/app/(auth)/login/page");
+    vi.spyOn(globalThis, "fetch").mockImplementation(async (input: any) => {
+      const url = String(input);
+      if (url.endsWith("/api/auth/config")) return new Response(JSON.stringify({ googleEnabled: false, googleClientId: null }), { status: 200 });
+      if (url.endsWith("/api/auth/login")) return new Response(JSON.stringify({ error: "Use Google", details: { googleOnly: true } }), { status: 401 });
+      return new Response(JSON.stringify({ status: "ok" }), { status: 200 });
+    });
+    render(
+      <AuthProvider>
+        <LoginPage />
+      </AuthProvider>
+    );
+    const pw = screen.getByLabelText("Password", { selector: "input" }) as HTMLInputElement;
+    expect(pw.type).toBe("password");
+    expect(screen.getByRole("button", { name: "Show password" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: /watch the video/ })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Email"), { target: { value: "a@b.com" } });
+    fireEvent.change(pw, { target: { value: "whatever1" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Login" })));
+    expect(await screen.findByText(/This account signs in with Google/)).toBeTruthy();
+  });
+});

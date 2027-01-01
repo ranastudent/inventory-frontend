@@ -148,7 +148,7 @@ export function GoogleButton({ clientId, text, onCredential }: { clientId: strin
  * Handles the whole Google flow: new users name their shop, 2FA accounts enter their code.
  * Shows only the children when Google sign-in is not configured.
  */
-export function GoogleAuth({ children }: { children: React.ReactNode }) {
+export function GoogleAuth({ title, children }: { title?: React.ReactNode; children: React.ReactNode }) {
   const { enabled, clientId } = useGoogleConfig();
   const { loginWithGoogle } = useAuth();
   const router = useRouter();
@@ -219,20 +219,27 @@ export function GoogleAuth({ children }: { children: React.ReactNode }) {
       </form>
     );
 
-  if (!enabled) return <>{children}</>;
+  if (!enabled)
+    return (
+      <div className="space-y-4">
+        {title}
+        {children}
+      </div>
+    );
 
   return (
     <div className="space-y-4">
+      {title}
       <div className="space-y-2" aria-busy={busy}>
         {error && <Alert>{error}</Alert>}
         <GoogleButton clientId={clientId} text="continue_with" onCredential={(c) => send(c)} />
         {busy && !waiting && <p className="text-center text-xs text-slate-500" role="status">{t("Signing in with Google…")}</p>}
         {waiting && <WaitingForServer />}
       </div>
-      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-slate-400" role="separator">
-        <span className="h-px flex-1 bg-slate-200" />
+      <div className="flex items-center gap-3 text-xs uppercase tracking-wide text-slate-400">
+        <span aria-hidden className="h-px flex-1 bg-slate-200" />
         {t("or")}
-        <span className="h-px flex-1 bg-slate-200" />
+        <span aria-hidden className="h-px flex-1 bg-slate-200" />
       </div>
       {children}
     </div>

@@ -5,6 +5,7 @@ import { api } from "@/lib/api";
 import { errorMessage, useApi } from "@/lib/hooks";
 import { useI18n } from "@/lib/i18n";
 import { Alert, Badge, Button, Card, Input, Textarea } from "./ui";
+import { PasswordInput } from "./PasswordInput";
 
 export interface ChatbotSettings {
   enabled: boolean;
@@ -105,9 +106,9 @@ export function ChatbotSettingsCard() {
             <CopyField label={t("Messenger webhook URL")} value={data.urls.messengerWebhook} />
             <CopyField label={t("WhatsApp webhook URL")} value={data.urls.whatsappWebhook} />
             <CopyField label={t("Verify token")} value={data.verifyToken} />
-            <Input label={t("Messenger page access token")} name="messengerPageToken" type="password" autoComplete="off" value={tokens.messengerPageToken} onChange={(e) => setTokens({ ...tokens, messengerPageToken: e.target.value })} />
+            <PasswordInput label={t("Messenger page access token")} name="messengerPageToken" autoComplete="off" value={tokens.messengerPageToken} onChange={(e) => setTokens({ ...tokens, messengerPageToken: e.target.value })} />
             <div className="grid grid-cols-2 gap-2">
-              <Input label={t("WhatsApp access token")} name="whatsappToken" type="password" autoComplete="off" value={tokens.whatsappToken} onChange={(e) => setTokens({ ...tokens, whatsappToken: e.target.value })} />
+              <PasswordInput label={t("WhatsApp access token")} name="whatsappToken" autoComplete="off" value={tokens.whatsappToken} onChange={(e) => setTokens({ ...tokens, whatsappToken: e.target.value })} />
               <Input label={t("WhatsApp phone number ID")} name="whatsappPhoneNumberId" value={tokens.whatsappPhoneNumberId} onChange={(e) => setTokens({ ...tokens, whatsappPhoneNumberId: e.target.value })} />
             </div>
           </div>
